@@ -26,7 +26,11 @@ export function Navbar({ onOpenCommand }: { onOpenCommand: () => void }) {
 
   function applyTheme(dark: boolean) {
     const theme = dark ? "night" : "light";
+    const themeColor = dark ? "#203040" : "#FEFAF6";
     document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColor);
     localStorage.setItem("theme", theme);
   }
 

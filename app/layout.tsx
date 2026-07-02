@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0c12",
+  themeColor: "#203040",
   width: "device-width",
   initialScale: 1
 };
@@ -56,12 +56,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                   var saved = localStorage.getItem('theme');
                   var isDark = saved ? saved === 'night' : window.matchMedia('(prefers-color-scheme: dark)').matches;
                   var html = document.documentElement;
+                  var themeColor = document.querySelector('meta[name="theme-color"]');
                   if (isDark) {
                     html.classList.add('dark');
                     html.setAttribute('data-theme', 'night');
+                    html.style.colorScheme = 'dark';
+                    if (themeColor) themeColor.setAttribute('content', '#203040');
                   } else {
                     html.classList.remove('dark');
                     html.setAttribute('data-theme', 'light');
+                    html.style.colorScheme = 'light';
+                    if (themeColor) themeColor.setAttribute('content', '#FEFAF6');
                   }
                 } catch(e) {}
               })()

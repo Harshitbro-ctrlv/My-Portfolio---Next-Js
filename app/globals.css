@@ -158,6 +158,17 @@ html.lenis body {
   to { background-position: 72px 72px; }
 }
 
+.tech-marquee {
+  animation: tech-marquee 32s linear infinite;
+  will-change: transform;
+}
+
+@keyframes tech-marquee {
+  to {
+    transform: translate3d(calc(-50% - 0.375rem), 0, 0);
+  }
+}
+
 .tilt-surface {
   --tilt-x: 0deg;
   --tilt-y: 0deg;

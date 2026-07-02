@@ -41,7 +41,7 @@ export function Skills() {
           ))}
         </div>
         <div className="relative mt-12 overflow-hidden border-y border-subtle py-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-          <div className="flex w-max gap-3 animate-[marquee_32s_linear_infinite] hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]">
+          <div className="tech-marquee flex w-max gap-3 hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]">
             {[...techStack, ...techStack].map((tech, index) => <span key={`${tech}-${index}`} aria-hidden={index >= techStack.length} className="whitespace-nowrap rounded-md border border-subtle bg-base-200/70 px-4 py-2 text-xs text-muted sm:text-sm">{tech}</span>)}
           </div>
         </div>
