@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import { ArrowDownTrayIcon, ArrowRightIcon, CodeBracketSquareIcon, CpuChipIcon, EnvelopeIcon, RocketLaunchIcon } from "@heroicons/react/24/outline";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring, useInView, animate } from "framer-motion";
 import type { MouseEvent, ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { profile, stats } from "@/lib/profile";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -22,11 +23,38 @@ function MagneticButton({ href, children, icon, variant = "primary" }: { href: s
     y.set((event.clientY - rect.top - rect.height / 2) * 0.12);
   };
 
-  const styles = variant === "primary" ? "btn-primary" : variant === "outline" ? "btn-outline" : "btn-ghost text-muted hover:text-base-content";
+  const styles = variant === "primary"
+    ? "btn-primary shadow-brand-glow"
+    : variant === "outline"
+    ? "btn-outline"
+    : "btn-ghost text-muted hover:text-base-content";
+
   return (
     <motion.a href={href} onMouseMove={onMove} onMouseLeave={() => { x.set(0); y.set(0); }} whileTap={{ scale: 0.97 }} style={{ x: springX, y: springY }} className={cn("btn premium-button gap-2", styles)}>
       {icon}{children}
     </motion.a>
+  );
+}
+
+function AnimatedCounter({ value, suffix }: { value: number; suffix?: string }) {
+  const [displayValue, setDisplayValue] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "0px 0px -48px" });
+
+  useEffect(() => {
+    if (!isInView) return;
+    const controls = animate(0, value, {
+      duration: 1.5,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setDisplayValue(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [isInView, value]);
+
+  return (
+    <span ref={ref}>
+      {displayValue}{suffix}
+    </span>
   );
 }
 
@@ -47,7 +75,7 @@ export function Hero() {
 
   return (
     <section onMouseMove={onPointerMove} className="relative flex min-h-[92svh] items-center overflow-hidden pb-16 pt-24 sm:pb-20 sm:pt-28">
-      <div aria-hidden className="absolute left-0 top-1/4 h-px w-1/3 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+      <div aria-hidden className="absolute left-0 top-1/4 h-px w-1/3 bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
       <div className="section-shell grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
         <motion.div initial={reduced ? false : { opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}>
           <Badge className="mb-5 inline-flex items-center gap-2 border-primary/30 bg-primary/10 text-primary">
@@ -66,24 +94,34 @@ export function Hero() {
             <MagneticButton href={profile.resume} variant="outline" icon={<ArrowDownTrayIcon className="h-4 w-4" />}>Resume</MagneticButton>
             <MagneticButton href="#projects" variant="ghost" icon={<ArrowRightIcon className="h-4 w-4" />}>See work</MagneticButton>
           </div>
-          <dl className="mt-10 grid grid-cols-3 border-y border-subtle py-5">
-            {stats.map((stat) => (
-              <div key={stat.label} className="border-r border-subtle px-3 first:pl-0 last:border-0 last:pr-0">
-                <dt className="text-[10px] uppercase tracking-[0.12em] text-muted sm:text-xs">{stat.label}</dt>
-                <dd className="mt-2 text-xl font-semibold text-base-content sm:text-2xl">{stat.value}{stat.suffix}</dd>
-              </div>
+
+          {/* Animated achievement cards */}
+          <div className="mt-10 grid grid-cols-3 gap-3">
+            {stats.map((stat, index) => (
+              <motion.div
+                key={stat.label}
+                initial={reduced ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 + index * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="glass card-glow rounded-2xl p-4 text-center"
+              >
+                <dd className="text-2xl font-bold text-base-content sm:text-3xl">
+                  <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+                </dd>
+                <dt className="mt-1.5 text-[10px] uppercase tracking-[0.12em] text-muted sm:text-xs">{stat.label}</dt>
+              </motion.div>
             ))}
-          </dl>
+          </div>
         </motion.div>
 
         <motion.div initial={reduced ? false : { opacity: 0, y: 20, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} style={{ x: imageX, y: imageY }} className="relative mx-auto w-full max-w-[25rem]">
-          <motion.div aria-hidden className="absolute -left-8 top-16 z-20 grid h-11 w-11 place-items-center rounded-lg border border-primary/20 bg-base-200/80 text-primary shadow-soft backdrop-blur-xl" animate={reduced ? undefined : { y: [0, -7, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}><CpuChipIcon className="h-5 w-5" /></motion.div>
-          <motion.div aria-hidden className="absolute -right-6 bottom-20 z-20 grid h-11 w-11 place-items-center rounded-lg border border-accent/20 bg-base-200/80 text-accent shadow-soft backdrop-blur-xl" animate={reduced ? undefined : { y: [0, 7, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}><RocketLaunchIcon className="h-5 w-5" /></motion.div>
-          <div className="profile-ring rounded-lg">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[7px] bg-base-200">
+          <motion.div aria-hidden className="absolute -left-8 top-16 z-20 grid h-11 w-11 place-items-center rounded-xl border border-primary/20 bg-base-200/80 text-primary shadow-soft backdrop-blur-xl" animate={reduced ? undefined : { y: [0, -7, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}><CpuChipIcon className="h-5 w-5" /></motion.div>
+          <motion.div aria-hidden className="absolute -right-6 bottom-20 z-20 grid h-11 w-11 place-items-center rounded-xl border border-secondary/20 bg-base-200/80 text-secondary shadow-soft backdrop-blur-xl" animate={reduced ? undefined : { y: [0, 7, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}><RocketLaunchIcon className="h-5 w-5" /></motion.div>
+          <div className="profile-ring rounded-2xl">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-base-200">
               <Image src={profile.avatar} alt={`${profile.name}, ${profile.role}`} fill priority sizes="(max-width: 1024px) 400px, 30vw" className="object-cover transition-transform duration-700 hover:scale-[1.025]" />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-base-200/60 via-transparent to-white/5" />
-              <div className="absolute inset-x-4 bottom-4 rounded-md border border-white/10 bg-base-200/70 p-4 backdrop-blur-xl">
+              <div className="absolute inset-x-4 bottom-4 rounded-xl border border-white/10 bg-base-200/70 p-4 backdrop-blur-xl">
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary">Current focus</p>
                 <p className="mt-1.5 text-sm text-base-content">React · Next.js · Node.js · UI design</p>
               </div>

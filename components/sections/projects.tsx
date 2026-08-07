@@ -28,7 +28,7 @@ function ProjectMedia({ project, priority }: { project: Project; priority: boole
     return (
       <div className="relative aspect-[16/10] overflow-hidden image-skeleton">
         <video ref={videoRef} src={project.video} poster={project.image} muted loop playsInline preload="none" onCanPlay={() => setLoaded(true)} className={`h-full w-full object-cover transition duration-700 group-hover:scale-[1.035] ${loaded ? "opacity-100" : "opacity-0"}`} />
-        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-black/45 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-white backdrop-blur"><PlayIcon className="h-3 w-3" /> Preview</span>
+        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/45 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-white backdrop-blur"><PlayIcon className="h-3 w-3" /> Preview</span>
       </div>
     );
   }
@@ -49,7 +49,7 @@ export function Projects() {
         <div className="grid gap-5 lg:grid-cols-3">
           {projects.map((project, index) => (
             <Reveal key={project.title} delay={index * 0.07} className="h-full">
-              <TiltCard className="overflow-hidden rounded-lg border border-primary/10 bg-base-200/60 shadow-soft backdrop-blur-xl">
+              <TiltCard className="overflow-hidden rounded-2xl border border-primary/10 bg-base-200/60 shadow-soft backdrop-blur-xl card-glow">
                 <article className="flex h-full flex-col">
                   <ProjectMedia project={project} priority={index === 0} />
                   <div className="flex flex-1 flex-col p-5 sm:p-6">
@@ -63,7 +63,7 @@ export function Projects() {
                     </div>
                     <div className="mt-6 flex gap-2 border-t border-subtle pt-5">
                       {project.github ? <a className="btn btn-sm premium-button flex-1 gap-2 border border-subtle bg-subtle text-base-content hover:bg-subtle-2" href={project.github} target="_blank" rel="noreferrer" aria-label={`View ${project.title} source code`}><CodeBracketIcon className="h-4 w-4" /> Code</a> : null}
-                      {project.demo ? <a className="btn btn-sm btn-primary premium-button flex-1 gap-2" href={project.demo} target={project.demo === "#" ? undefined : "_blank"} rel={project.demo === "#" ? undefined : "noreferrer"} aria-label={`Open ${project.title} live demo`}><ArrowTopRightOnSquareIcon className="h-4 w-4" /> Demo</a> : null}
+                      {project.demo ? <a className="btn btn-sm btn-primary premium-button flex-1 gap-2 shadow-brand-sm" href={project.demo} target={project.demo === "#" ? undefined : "_blank"} rel={project.demo === "#" ? undefined : "noreferrer"} aria-label={`Open ${project.title} live demo`}><ArrowTopRightOnSquareIcon className="h-4 w-4" /> Demo</a> : null}
                     </div>
                   </div>
                 </article>

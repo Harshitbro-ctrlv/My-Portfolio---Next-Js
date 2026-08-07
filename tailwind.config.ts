@@ -7,29 +7,38 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#203040",
-        panel: "rgba(255,255,255,0.04)",
-        line: "rgba(255,255,255,0.10)",
-        mint: "#2A9D8F",
-        coral: "#E76F51",
-        citrus: "#F4A261",
+        ink: "#09090B",
+        panel: "rgba(18,18,24,0.72)",
+        line: "rgba(255,255,255,0.08)",
         brand: {
-          DEFAULT: "#2A9D8F",
-          light: "#E9C46A",
-          dark: "#264653"
+          DEFAULT: "#4F46E5",
+          light: "#818CF8",
+          dark: "#3730A3"
         },
-        accent: "#E76F51",
-        surface: "#203040"
+        secondary: {
+          DEFAULT: "#06B6D4",
+          dark: "#0891B2"
+        },
+        accent: "#06B6D4",
+        success: "#10B981",
+        surface: "#111827",
+        glow: "rgba(79,70,229,0.30)"
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "Inter", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "monospace"]
       },
       boxShadow: {
-        glow: "0 0 60px rgba(42, 157, 143, 0.18)",
+        glow: "0 0 60px rgba(79, 70, 229, 0.18)",
         soft: "0 24px 80px rgba(0,0,0,0.40)",
-        "brand-sm": "0 2px 12px rgba(42, 157, 143, 0.20)"
+        "brand-sm": "0 2px 12px rgba(79, 70, 229, 0.20)",
+        "brand-glow": "0 0 20px rgba(79, 70, 229, 0.30), 0 0 60px rgba(79, 70, 229, 0.10)",
+        "cyan-glow": "0 0 20px rgba(6, 182, 212, 0.20), 0 0 60px rgba(6, 182, 212, 0.08)"
       },
+      borderRadius: {
+        "2xl": "1rem",
+        "3xl": "1.5rem"
+      }
     }
   },
   plugins: [daisyui],
@@ -37,34 +46,34 @@ const config: Config = {
     themes: [
       {
         night: {
-          primary: "#2A9D8F",
-          secondary: "#E76F51",
-          accent: "#F4A261",
-          neutral: "#203040",
-          "base-100": "#203040",
-          "base-200": "#182530",
-          "base-300": "#263848",
-          "base-content": "#f8fafc",
-          info: "#2A9D8F",
-          success: "#2A9D8F",
-          warning: "#F4A261",
-          error: "#E76F51"
+          primary: "#4F46E5",
+          secondary: "#06B6D4",
+          accent: "#22C55E",
+          neutral: "#111827",
+          "base-100": "#09090B",
+          "base-200": "#111827",
+          "base-300": "#1E293B",
+          "base-content": "#F8FAFC",
+          info: "#06B6D4",
+          success: "#10B981",
+          warning: "#F59E0B",
+          error: "#EF4444"
         }
       },
       {
         light: {
-          primary: "#2A9D8F",
-          secondary: "#E76F51",
-          accent: "#F4A261",
-          neutral: "#264653",
-          "base-100": "#FEFAF6",
-          "base-200": "#F5F0EB",
-          "base-300": "#E0D8CF",
-          "base-content": "#264653",
-          info: "#2A9D8F",
-          success: "#2A9D8F",
-          warning: "#F4A261",
-          error: "#E76F51"
+          primary: "#4F46E5",
+          secondary: "#0891B2",
+          accent: "#06B6D4",
+          neutral: "#0F172A",
+          "base-100": "#F8FAFC",
+          "base-200": "#FFFFFF",
+          "base-300": "#E2E8F0",
+          "base-content": "#0F172A",
+          info: "#0891B2",
+          success: "#10B981",
+          warning: "#F59E0B",
+          error: "#EF4444"
         }
       }
     ]

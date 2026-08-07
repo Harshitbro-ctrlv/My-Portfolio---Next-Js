@@ -109,21 +109,40 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <motion.div aria-hidden className="fixed left-0 top-0 z-[90] h-0.5 w-full origin-left bg-primary progress-glow" style={{ scaleX: progress }} />
-      <div aria-hidden className="ambient-canvas pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      {/* Progress bar */}
+      <motion.div
+        aria-hidden
+        className="fixed left-0 top-0 z-[90] h-0.5 w-full origin-left progress-glow"
+        style={{
+          scaleX: progress,
+          background: "linear-gradient(90deg, #4F46E5, #06B6D4)"
+        }}
+      />
+
+      {/* Aurora mesh background */}
+      <div aria-hidden className="aurora-mesh">
+        <div className="aurora-orb aurora-orb--indigo" />
+        <div className="aurora-orb aurora-orb--cyan" />
+        <div className="aurora-orb aurora-orb--green" />
         <div className="ambient-grid absolute inset-0" />
-        <div className="ambient-beam absolute inset-x-0 top-0 h-[44rem]" />
       </div>
+
+      {/* Cursor spotlight */}
       {!prefersReducedMotion ? (
         <motion.div aria-hidden className="cursor-spotlight pointer-events-none fixed z-0 hidden h-64 w-64 rounded-full md:block" style={{ x: spotlightX, y: spotlightY }} />
       ) : null}
+
       <a href="#main-content" className="skip-link">Skip to content</a>
       <Navbar onOpenCommand={() => setPaletteOpen(true)} />
       {children}
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
-      <button type="button" onClick={scrollToTop} className={`btn btn-circle btn-primary fixed bottom-5 right-5 z-50 shadow-glow transition-all sm:bottom-6 sm:right-6 ${showTop ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`} aria-label="Back to top">
+
+      {/* Back to top */}
+      <button type="button" onClick={scrollToTop} className={`btn btn-circle btn-primary fixed bottom-5 right-5 z-50 shadow-brand-glow transition-all sm:bottom-6 sm:right-6 ${showTop ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`} aria-label="Back to top">
         <ArrowUpIcon className="h-4 w-4" />
       </button>
+
+      {/* Command palette hint */}
       <button type="button" className="btn btn-sm fixed bottom-6 left-6 z-50 hidden gap-2 border border-subtle bg-base-200/80 text-muted backdrop-blur-xl md:inline-flex" onClick={() => setPaletteOpen(true)} aria-label="Open command palette">
         <CommandLineIcon className="h-4 w-4" /> <span aria-hidden>Ctrl K</span>
       </button>

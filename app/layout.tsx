@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#203040",
+  themeColor: "#09090B",
   width: "device-width",
   initialScale: 1
 };
@@ -61,12 +61,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                     html.classList.add('dark');
                     html.setAttribute('data-theme', 'night');
                     html.style.colorScheme = 'dark';
-                    if (themeColor) themeColor.setAttribute('content', '#203040');
+                    if (themeColor) themeColor.setAttribute('content', '#09090B');
                   } else {
                     html.classList.remove('dark');
                     html.setAttribute('data-theme', 'light');
                     html.style.colorScheme = 'light';
-                    if (themeColor) themeColor.setAttribute('content', '#FEFAF6');
+                    if (themeColor) themeColor.setAttribute('content', '#F8FAFC');
                   }
                 } catch(e) {}
               })()
