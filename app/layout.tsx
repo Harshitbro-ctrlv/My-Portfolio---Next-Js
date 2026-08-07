@@ -45,7 +45,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="night" className="dark">
+    <html lang="en" data-theme="light" data-scroll-theme="light">
       <head>
         {/* Blocking script: apply theme before first paint to avoid flash */}
         <script
@@ -53,18 +53,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             __html: `
               (function() {
                 try {
-                  var saved = localStorage.getItem('theme');
-                  var isDark = saved ? saved === 'night' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  var isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
                   var html = document.documentElement;
                   var themeColor = document.querySelector('meta[name="theme-color"]');
                   if (isDark) {
                     html.classList.add('dark');
-                    html.setAttribute('data-theme', 'night');
+                    html.setAttribute('data-theme', 'dark');
+                    html.setAttribute('data-scroll-theme', 'dark');
                     html.style.colorScheme = 'dark';
                     if (themeColor) themeColor.setAttribute('content', '#09090B');
                   } else {
                     html.classList.remove('dark');
                     html.setAttribute('data-theme', 'light');
+                    html.setAttribute('data-scroll-theme', 'light');
                     html.style.colorScheme = 'light';
                     if (themeColor) themeColor.setAttribute('content', '#F8FAFC');
                   }

@@ -1,6 +1,5 @@
 import { SiteShell } from "@/components/site-shell";
 import { About } from "@/components/sections/about";
-import { Certifications } from "@/components/sections/certifications";
 import { Contact } from "@/components/sections/contact";
 import { ExperienceEducation } from "@/components/sections/timelines";
 import { Hero } from "@/components/sections/hero";
@@ -20,7 +19,6 @@ export default function Home() {
         <Skills />
         <ExperienceEducation />
         <Projects />
-        <Certifications />
         <LeetCode />
         <Contact />
       </main>

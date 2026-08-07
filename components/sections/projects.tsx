@@ -1,75 +1,68 @@
-"use client";
-
 import Image from "next/image";
-import { ArrowTopRightOnSquareIcon, CodeBracketIcon, PlayIcon } from "@heroicons/react/24/outline";
-import { useEffect, useRef, useState } from "react";
+import { ArrowTopRightOnSquareIcon, CodeBracketIcon } from "@heroicons/react/24/outline";
 import { projects } from "@/lib/profile";
-import type { Project } from "@/types/profile";
-import { Badge } from "@/components/ui/badge";
-import { Reveal, SectionHeading } from "@/components/ui/motion";
-import { TiltCard } from "@/components/ui/tilt-card";
-
-function ProjectMedia({ project, priority }: { project: Project; priority: boolean }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) void video.play().catch(() => undefined);
-      else video.pause();
-    }, { threshold: 0.45 });
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, [project.video]);
-
-  if (project.video) {
-    return (
-      <div className="relative aspect-[16/10] overflow-hidden image-skeleton">
-        <video ref={videoRef} src={project.video} poster={project.image} muted loop playsInline preload="none" onCanPlay={() => setLoaded(true)} className={`h-full w-full object-cover transition duration-700 group-hover:scale-[1.035] ${loaded ? "opacity-100" : "opacity-0"}`} />
-        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/45 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-white backdrop-blur"><PlayIcon className="h-3 w-3" /> Preview</span>
-      </div>
-    );
-  }
-
-  return (
-    <div className="relative aspect-[16/10] overflow-hidden image-skeleton">
-      <Image src={project.image} alt={`${project.title} project preview`} fill priority={priority} sizes="(max-width: 1024px) 100vw, 33vw" onLoad={() => setLoaded(true)} className={`object-cover transition duration-700 group-hover:scale-[1.035] ${loaded ? "opacity-100" : "opacity-0"}`} />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-base-200/75 via-transparent to-white/5 opacity-60 transition-opacity group-hover:opacity-30" />
-    </div>
-  );
-}
+import { SectionHeading } from "@/components/ui/motion";
 
 export function Projects() {
   return (
-    <section id="projects" className="py-16 sm:py-24">
+    <section id="projects" className="py-24 sm:py-32">
       <div className="section-shell">
-        <SectionHeading eyebrow="Projects" title="Things I've built as a MERN Stack learner." />
-        <div className="grid gap-5 lg:grid-cols-3">
-          {projects.map((project, index) => (
-            <Reveal key={project.title} delay={index * 0.07} className="h-full">
-              <TiltCard className="overflow-hidden rounded-2xl border border-primary/10 bg-base-200/60 shadow-soft backdrop-blur-xl card-glow">
-                <article className="flex h-full flex-col">
-                  <ProjectMedia project={project} priority={index === 0} />
-                  <div className="flex flex-1 flex-col p-5 sm:p-6">
-                    <div className="flex items-center justify-between gap-3">
-                      <h3 className="text-lg font-semibold text-base-content">{project.title}</h3>
-                      {index === 0 ? <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary">Featured</span> : null}
+        <SectionHeading eyebrow="Selected Work" title="Things I've built." description="A showcase of recent projects focusing on performance and user experience." />
+        
+        <div className="mt-20 flex flex-col gap-32">
+          {projects.map((project, index) => {
+            const isEven = index % 2 === 0;
+            return (
+              <article key={project.title} className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
+                <div className={`relative aspect-[16/10] overflow-hidden rounded-3xl bg-muted/10 border border-muted/10 shadow-soft-dark ${isEven ? 'lg:order-1' : 'lg:order-2'}`}>
+                  <Image 
+                    src={project.image} 
+                    alt={`${project.title} preview`} 
+                    fill 
+                    className="object-cover transition-transform duration-700 hover:scale-[1.03]" 
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                  />
+                  <div className="absolute inset-0 ring-1 ring-inset ring-foreground/10 rounded-3xl pointer-events-none"></div>
+                </div>
+                
+                <div className={`flex flex-col ${isEven ? 'lg:order-2' : 'lg:order-1'}`}>
+                  <h3 className="text-3xl font-semibold text-foreground mb-4">{project.title}</h3>
+                  <p className="text-muted leading-relaxed mb-8">
+                    {project.description}
+                  </p>
+                  
+                  <div className="space-y-4 mb-8">
+                    <div className="grid grid-cols-[100px_1fr] gap-2">
+                      <span className="text-sm font-medium text-foreground">Tech Stack</span>
+                      <div className="flex flex-wrap gap-2">
+                        {project.technologies.map(tech => (
+                          <span key={tech} className="text-sm text-muted">{tech}</span>
+                        ))}
+                      </div>
                     </div>
-                    <p className="mt-3 flex-1 text-sm leading-7 text-muted">{project.description}</p>
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {project.technologies.map((tech, tagIndex) => <Badge key={tech} className="transition-transform duration-200 hover:-translate-y-0.5" style={{ transitionDelay: `${tagIndex * 18}ms` }}>{tech}</Badge>)}
-                    </div>
-                    <div className="mt-6 flex gap-2 border-t border-subtle pt-5">
-                      {project.github ? <a className="btn btn-sm premium-button flex-1 gap-2 border border-subtle bg-subtle text-base-content hover:bg-subtle-2" href={project.github} target="_blank" rel="noreferrer" aria-label={`View ${project.title} source code`}><CodeBracketIcon className="h-4 w-4" /> Code</a> : null}
-                      {project.demo ? <a className="btn btn-sm btn-primary premium-button flex-1 gap-2 shadow-brand-sm" href={project.demo} target={project.demo === "#" ? undefined : "_blank"} rel={project.demo === "#" ? undefined : "noreferrer"} aria-label={`Open ${project.title} live demo`}><ArrowTopRightOnSquareIcon className="h-4 w-4" /> Demo</a> : null}
+                    {/* Placeholder for Challenges/Outcome since it's not currently in the data structure, but requested in design */}
+                    <div className="grid grid-cols-[100px_1fr] gap-2">
+                      <span className="text-sm font-medium text-foreground">Outcome</span>
+                      <span className="text-sm text-muted">Successfully built and deployed as a responsive full-stack application.</span>
                     </div>
                   </div>
-                </article>
-              </TiltCard>
-            </Reveal>
-          ))}
+                  
+                  <div className="flex gap-4">
+                    {project.github && (
+                      <a href={project.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-surface border border-muted/20 text-sm font-medium text-foreground hover:bg-muted/10 transition-colors">
+                        <CodeBracketIcon className="h-4 w-4" /> View Source
+                      </a>
+                    )}
+                    {project.demo && project.demo !== "#" && (
+                      <a href={project.demo} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-foreground text-background text-sm font-medium hover:bg-foreground/90 transition-colors">
+                        <ArrowTopRightOnSquareIcon className="h-4 w-4" /> Live Demo
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

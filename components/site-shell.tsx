@@ -132,7 +132,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <motion.div aria-hidden className="cursor-spotlight pointer-events-none fixed z-0 hidden h-64 w-64 rounded-full md:block" style={{ x: spotlightX, y: spotlightY }} />
       ) : null}
 
-      <a href="#main-content" className="skip-link">Skip to content</a>
       <Navbar onOpenCommand={() => setPaletteOpen(true)} />
       {children}
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
