@@ -17,7 +17,7 @@ export function Certifications() {
         <div className="grid gap-4 md:grid-cols-2">
           {certifications.map((cert, index) => (
             <Reveal key={cert.title} delay={index * 0.08}>
-              <article className="glass rounded-xl p-6 h-full flex flex-col gap-4 hover:scale-[1.01] transition-transform duration-200">
+              <article className="glass rounded-xl p-6 h-full flex flex-col gap-4 hover:scale-[1.01] transition-transform duration-200" style={{ contentVisibility: "auto", containIntrinsicSize: "250px" }}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <TrophyIcon className="h-5 w-5" />

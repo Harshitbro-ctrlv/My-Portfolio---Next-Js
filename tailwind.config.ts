@@ -1,5 +1,4 @@
 import type { Config } from "tailwindcss";
-import daisyui from "daisyui";
 
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./features/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
@@ -10,49 +9,132 @@ const config: Config = {
         background: "var(--background)",
         foreground: "var(--foreground)",
         surface: "var(--surface)",
+        "surface-secondary": "var(--surface-secondary)",
         muted: "var(--muted)",
         accent: "var(--accent)",
+        border: "var(--border)",
+        subtle: "var(--subtle)",
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "Inter", "system-ui", "sans-serif"],
-        mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "monospace"]
+        mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+        editorial: ["var(--font-editorial)", "Georgia", "Cambria", "serif"],
       },
-      boxShadow: {
-        soft: "0 4px 20px rgba(0,0,0,0.05)",
-        "soft-dark": "0 4px 20px rgba(0,0,0,0.40)",
+      fontSize: {
+        "display-xl": ["clamp(3.5rem, 8vw, 6rem)", { lineHeight: "1.05", letterSpacing: "-0.03em", fontWeight: "400" }],
+        "display-lg": ["clamp(2.5rem, 5vw, 4rem)", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "400" }],
+        "display-md": ["clamp(2rem, 4vw, 3rem)", { lineHeight: "1.15", letterSpacing: "-0.02em", fontWeight: "400" }],
+        "display-sm": ["clamp(1.5rem, 3vw, 2.25rem)", { lineHeight: "1.2", letterSpacing: "-0.01em", fontWeight: "400" }],
+        "heading-xl": ["clamp(1.75rem, 2.5vw, 2.5rem)", { lineHeight: "1.2", letterSpacing: "-0.01em", fontWeight: "500" }],
+        "heading-lg": ["clamp(1.5rem, 2vw, 2rem)", { lineHeight: "1.25", letterSpacing: "-0.01em", fontWeight: "500" }],
+        "heading-md": ["clamp(1.25rem, 1.5vw, 1.5rem)", { lineHeight: "1.3", letterSpacing: "0", fontWeight: "500" }],
+        "heading-sm": ["clamp(1.125rem, 1.25vw, 1.25rem)", { lineHeight: "1.35", letterSpacing: "0", fontWeight: "500" }],
+        "body-lg": ["1.125rem", { lineHeight: "1.7", letterSpacing: "0" }],
+        "body-md": ["1rem", { lineHeight: "1.7", letterSpacing: "0" }],
+        "body-sm": ["0.875rem", { lineHeight: "1.6", letterSpacing: "0" }],
+        "caption": ["0.75rem", { lineHeight: "1.5", letterSpacing: "0.02em" }],
+        "micro": ["0.6875rem", { lineHeight: "1.5", letterSpacing: "0.05em" }],
+      },
+      spacing: {
+        "space-3xs": "0.125rem",
+        "space-2xs": "0.25rem",
+        "space-xs": "0.375rem",
+        "space-sm": "0.5rem",
+        "space-md": "0.75rem",
+        "space-lg": "1rem",
+        "space-xl": "1.5rem",
+        "space-2xl": "2rem",
+        "space-3xl": "3rem",
+        "space-4xl": "4rem",
+        "space-5xl": "6rem",
+        "space-6xl": "8rem",
       },
       borderRadius: {
-        "2xl": "1rem",
-        "3xl": "1.5rem"
-      }
-    }
-  },
-  plugins: [daisyui],
-  daisyui: {
-    themes: [
-      {
-        light: {
-          "base-100": "#F7F5F2",
-          "base-200": "#FFFFFF",
-          "base-content": "#1F2937",
-          neutral: "#6B7280",
-          primary: "#D97706",
-          secondary: "#1F2937",
-          accent: "#D97706",
+        none: "0",
+        sm: "0.25rem",
+        DEFAULT: "0.375rem",
+        md: "0.5rem",
+        lg: "0.75rem",
+        xl: "1rem",
+        "2xl": "1.5rem",
+        full: "9999px",
+      },
+      borderWidth: {
+        "hairline": "1px",
+        DEFAULT: "1px",
+        "2": "2px",
+      },
+      boxShadow: {
+        none: "none",
+        sm: "0 1px 2px rgba(0,0,0,0.05)",
+        DEFAULT: "0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06)",
+        md: "0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06)",
+        lg: "0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05)",
+        xl: "0 20px 25px rgba(0,0,0,0.15), 0 10px 10px rgba(0,0,0,0.04)",
+        "focus": "0 0 0 2px var(--accent)",
+        "focus-inset": "inset 0 0 0 2px var(--accent)",
+      },
+      transitionDuration: {
+        "theme": "300ms",
+        "fast": "150ms",
+        "normal": "250ms",
+        "slow": "400ms",
+      },
+      transitionTimingFunction: {
+        "ease-out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "ease-spring": "cubic-bezier(0.22, 1, 0.36, 1)",
+      },
+      animation: {
+        "fade-in": "fadeIn 0.5s ease-out",
+        "slide-up": "slideUp 0.6s ease-out",
+        "slide-down": "slideDown 0.4s ease-out",
+        "scale-in": "scaleIn 0.3s ease-out",
+      },
+      keyframes: {
+        fadeIn: {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
         },
-        dark: {
-          "base-100": "#111827",
-          "base-200": "#1F2937",
-          "base-content": "#F7F5F2",
-          neutral: "#9CA3AF",
-          primary: "#D97706",
-          secondary: "#F7F5F2",
-          accent: "#D97706",
-        }
-      }
-    ],
-    darkTheme: "dark"
-  }
+        slideUp: {
+          "0%": { opacity: "0", transform: "translateY(20px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        slideDown: {
+          "0%": { opacity: "0", transform: "translateY(-10px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        scaleIn: {
+          "0%": { opacity: "0", transform: "scale(0.98)" },
+          "100%": { opacity: "1", transform: "scale(1)" },
+        },
+      },
+      maxWidth: {
+        "container-sm": "640px",
+        "container-md": "768px",
+        "container-lg": "1024px",
+        "container-xl": "1200px",
+        "container-2xl": "1400px",
+        "prose": "65ch",
+      },
+      zIndex: {
+        "hero-canvas": "0",
+        "hero-content": "10",
+        "nav": "50",
+        "dropdown": "60",
+        "modal": "70",
+        "toast": "80",
+        "tooltip": "90",
+      },
+    },
+  },
+  plugins: [require("daisyui")],
+  daisyui: {
+    themes: false,
+    darkTheme: "dark",
+    base: false,
+    styled: true,
+    utils: true,
+  },
 };
 
 export default config;

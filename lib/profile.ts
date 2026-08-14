@@ -7,7 +7,7 @@ export const profile = {
   location: "Lucknow, Uttar Pradesh, India",
   email: "harshitmis9091@gmail.com",
   linkedin: "https://www.linkedin.com/in/harshit-mishra-a9a8b6364/",
-  github: "https://github.com/Harshiltbro-ctrlv",
+  github: "https://github.com/Harshitbro-ctrlv",
   leetcode: "https://leetcode.com/u/mish123_harshit/",
   resume: "/resume.pdf",
   avatar: "/profile.jpeg",
@@ -20,10 +20,9 @@ export const profile = {
 
 export const navItems: NavItem[] = [
   { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
+  { label: "Work", href: "#projects" },
   { label: "Experience", href: "#experience" },
-  { label: "Projects", href: "#projects" },
-  { label: "LeetCode", href: "#leetcode" },
+  { label: "Skills", href: "#skills" },
   { label: "Contact", href: "#contact" }
 ];
 
@@ -42,7 +41,7 @@ export const stats: StatItem[] = [
 export const skills: SkillGroup[] = [
   {
     title: "Frontend",
-    items: ["React.js", "HTML5", "CSS3", "JavaScript (ES6+)", "Tailwind CSS", "Next.js"]
+    items: ["React.js", "Next.js", "TypeScript", "JavaScript (ES6+)", "Tailwind CSS", "DaisyUI", "HTML5", "CSS3"]
   },
   {
     title: "Backend",

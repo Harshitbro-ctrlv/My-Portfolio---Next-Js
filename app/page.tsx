@@ -13,15 +13,13 @@ export const dynamic = "force-dynamic";
 export default function Home() {
   return (
     <SiteShell>
-      <main id="main-content">
-        <Hero />
-        <About />
-        <Skills />
-        <ExperienceEducation />
-        <Projects />
-        <LeetCode />
-        <Contact />
-      </main>
+      <Hero />
+      <About />
+      <Skills />
+      <ExperienceEducation />
+      <Projects />
+      <LeetCode />
+      <Contact />
       <Footer />
     </SiteShell>
   );

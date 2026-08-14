@@ -1,31 +1,29 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bars3Icon, XMarkIcon, MoonIcon, SunIcon, CommandLineIcon } from "@heroicons/react/24/outline";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Bars3Icon, XMarkIcon, MoonIcon, SunIcon, DocumentTextIcon } from "@heroicons/react/24/outline";
+import { useEffect, useMemo, useState } from "react";
 import { navItems, profile } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 import { useActiveSection } from "@/hooks/use-active-section";
 
-export function Navbar({ onOpenCommand }: { onOpenCommand: () => void }) {
+export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const [isDark, setIsDark] = useState(true);
-  const lastScrollRef = useRef(0);
   const active = useActiveSection(useMemo(() => navItems.map((item) => item.href), []));
 
   useEffect(() => {
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const startDark = prefersDark;
-    setIsDark(startDark);
-    applyTheme(startDark, false);
+    setIsDark(prefersDark);
+    applyTheme(prefersDark, false);
   }, []);
 
   function applyTheme(dark: boolean, lock = true) {
     const theme = dark ? "dark" : "light";
-    const themeColor = dark ? "#111827" : "#F7F5F2";
+    const themeColor = dark ? "#090909" : "#F5F4EF";
     document.documentElement.setAttribute("data-theme", theme);
     if (lock) document.documentElement.setAttribute("data-theme-lock", "true");
     document.documentElement.classList.toggle("dark", dark);
@@ -40,109 +38,159 @@ export function Navbar({ onOpenCommand }: { onOpenCommand: () => void }) {
   }
 
   useEffect(() => {
-    let frame = 0;
     const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const currentY = window.scrollY;
-        const delta = currentY - lastScrollRef.current;
-        setScrolled(currentY > 12);
-        if (Math.abs(delta) > 5) setHidden(currentY > 110 && delta > 0 && !open);
-        lastScrollRef.current = currentY;
-      });
+      setScrolled(window.scrollY > 8);
     };
-
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", onScroll); };
-  }, [open]);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const handleNavClick = (href: string) => {
+    if (href.startsWith("#")) {
+      const targetId = href.slice(1);
+      if (!targetId || targetId === "hero") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        const target = document.getElementById(targetId);
+        if (target) {
+          const targetTop = target.getBoundingClientRect().top + window.scrollY - 64;
+          window.scrollTo({ top: targetTop, behavior: "smooth" });
+        }
+      }
+    }
+    setOpen(false);
+  };
 
   return (
-    <motion.header
-      className={cn("fixed left-0 right-0 top-0 z-50 transition-all duration-300", scrolled ? "pt-2" : "pt-4")}
-      animate={{ y: hidden ? -120 : 0, opacity: hidden ? 0 : 1 }}
-      transition={{ duration: 0.24, ease: "easeOut" }}
-    >
-      <nav aria-label="Primary navigation" className="section-shell mx-auto flex h-14 items-center justify-between rounded-2xl border border-muted/10 bg-surface/60 px-4 shadow-soft backdrop-blur-xl">
-        <Link href="#" className="group flex items-center gap-3" aria-label={`${profile.name} home`}>
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-accent/10 font-mono text-xs font-bold text-accent">
-            HM
-          </span>
-          <span className="hidden text-sm font-medium text-foreground sm:block">{profile.name}</span>
-        </Link>
+    <>
+      <header
+        className={cn(
+          "fixed left-0 right-0 top-0 z-50 transition-all duration-300",
+          scrolled ? "bg-background/80 backdrop-blur-md border-b border-subtle" : "bg-transparent"
+        )}
+        style={{ willChange: "transform, opacity" }}
+      >
+        <nav aria-label="Primary navigation" className="section-shell mx-auto flex h-14 items-center justify-between px-4">
+          <Link
+            href="#"
+            onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            className="group flex items-center gap-2.5"
+            aria-label={`${profile.name} home`}
+          >
+            <div className="relative h-8 w-8 overflow-hidden rounded-full border border-accent/40 shadow-sm ring-2 ring-accent/20 group-hover:ring-accent/40 transition-all">
+              <Image
+                src={profile.avatar}
+                alt={profile.name}
+                fill
+                sizes="32px"
+                className="object-cover"
+                priority
+              />
+            </div>
+            <span className="hidden text-sm font-medium text-foreground sm:block">{profile.name}</span>
+          </Link>
 
-        <div className="hidden items-center gap-2 rounded-full md:flex">
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "relative rounded-full px-4 py-1.5 text-sm text-muted transition-colors duration-200 hover:text-foreground",
-                active === item.href && "text-foreground"
-              )}
-            >
-              {active === item.href ? <motion.span layoutId="active-nav" className="absolute inset-0 -z-10 rounded-full bg-muted/10" transition={{ type: "spring", stiffness: 360, damping: 30 }} /> : null}
-              <span>{item.label}</span>
-            </a>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            className="rounded-full p-2 text-muted hover:bg-muted/10 hover:text-foreground transition-colors"
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-          >
-            {isDark ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
-          </button>
-          <button
-            className="hidden md:inline-flex rounded-full p-2 text-muted hover:bg-muted/10 hover:text-foreground transition-colors"
-            type="button"
-            onClick={onOpenCommand}
-            aria-label="Open command palette"
-          >
-            <CommandLineIcon className="h-5 w-5" />
-          </button>
-          <button
-            className="md:hidden rounded-full p-2 text-muted hover:bg-muted/10 hover:text-foreground transition-colors"
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-label="Open navigation"
-            aria-expanded={open}
-            aria-controls="mobile-navigation"
-          >
-            {open ? <XMarkIcon className="h-5 w-5" /> : <Bars3Icon className="h-5 w-5" />}
-          </button>
-        </div>
-      </nav>
-
-      <AnimatePresence>
-        {open ? (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            id="mobile-navigation"
-            className="section-shell mx-auto mt-2 rounded-2xl border border-muted/10 bg-surface/95 p-2 shadow-soft backdrop-blur-xl md:hidden"
-          >
+          <div className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => (
-              <a
+              <button
                 key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
+                type="button"
+                onClick={() => handleNavClick(item.href)}
                 className={cn(
-                  "flex items-center rounded-xl px-4 py-3 text-sm text-muted transition-colors hover:bg-muted/10 hover:text-foreground",
-                  active === item.href && "bg-accent/10 font-medium text-accent"
+                  "relative rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-200",
+                  active === item.href
+                    ? "text-foreground"
+                    : "text-muted hover:text-foreground"
                 )}
               >
-                {item.label}
-              </a>
+                {active === item.href && (
+                  <motion.span
+                    layoutId="active-nav"
+                    className="absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 w-6 bg-accent rounded-full"
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  />
+                )}
+                <span>{item.label}</span>
+              </button>
             ))}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <Link
+              href={profile.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden btn btn-primary px-4 py-1.5 text-sm gap-1.5 md:inline-flex"
+              aria-label="View Resume"
+            >
+              <DocumentTextIcon className="h-4 w-4" />
+              <span>Resume</span>
+            </Link>
+
+            <button
+              className="rounded-md p-2 text-muted hover:bg-subtle hover:text-foreground transition-colors"
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              {isDark ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
+            </button>
+
+            <button
+              className="md:hidden rounded-md p-2 text-muted hover:bg-subtle hover:text-foreground transition-colors"
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-label="Open navigation"
+              aria-expanded={open}
+              aria-controls="mobile-navigation"
+            >
+              {open ? <XMarkIcon className="h-5 w-5" /> : <Bars3Icon className="h-5 w-5" />}
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            id="mobile-navigation"
+            className="fixed left-0 right-0 top-14 z-40 bg-background border-b border-subtle md:hidden overflow-hidden"
+          >
+            <div className="section-shell px-4 py-4 flex flex-col gap-1">
+              {navItems.map((item) => (
+                <button
+                  key={item.href}
+                  type="button"
+                  onClick={() => handleNavClick(item.href)}
+                  className={cn(
+                    "flex items-center w-full rounded-md px-4 py-3 text-sm font-medium text-left transition-colors",
+                    active === item.href
+                      ? "bg-accent/10 text-accent"
+                      : "text-muted hover:bg-subtle hover:text-foreground"
+                  )}
+                >
+                  {item.label}
+                </button>
+              ))}
+              <hr className="my-2 border-subtle" />
+              <Link
+                href={profile.resume}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary w-full justify-center gap-2"
+              >
+                <DocumentTextIcon className="h-4 w-4" />
+                <span>Resume</span>
+              </Link>
+            </div>
           </motion.div>
-        ) : null}
+        )}
       </AnimatePresence>
-    </motion.header>
+    </>
   );
 }

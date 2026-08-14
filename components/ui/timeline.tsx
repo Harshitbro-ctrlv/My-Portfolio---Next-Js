@@ -2,63 +2,84 @@
 
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
-import { BuildingOfficeIcon, CalendarDaysIcon } from "@heroicons/react/24/outline";
 import type { TimelineItem } from "@/types/profile";
 import { Reveal } from "@/components/ui/motion";
+import { useDeviceCapabilities } from "@/hooks/use-device-capabilities";
 
-export function Timeline({ items }: { items: TimelineItem[] }) {
+interface TimelineProps {
+  items: TimelineItem[];
+  type: "experience" | "education";
+}
+
+export function Timeline({ items, type }: TimelineProps) {
   const target = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target, offset: ["start 75%", "end 60%"] });
-  const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 28, restDelta: 0.001 });
+  const { isLowEnd } = useDeviceCapabilities();
+  const shouldAnimate = !reduced && !isLowEnd;
+  
+  const { scrollYProgress } = useScroll({ target, offset: ["start 70%", "end 50%"] });
+  const scaleY = useSpring(scrollYProgress, { stiffness: 100, damping: 25, restDelta: 0.001 });
 
   return (
-    <div ref={target} className="relative mx-auto max-w-4xl mt-16">
-      {/* Background Track */}
-      <div aria-hidden className="absolute bottom-0 left-4 top-0 w-px bg-muted/15 md:left-1/2" />
+    <div ref={target} className="relative mx-auto max-w-3xl">
+      {/* Vertical Rule */}
+      <div aria-hidden className="absolute left-4 top-0 bottom-0 w-px bg-subtle" />
       
-      {/* Animated Track */}
+      {/* Animated Progress Rule */}
       <motion.div 
         aria-hidden 
-        className="absolute bottom-0 left-4 top-0 w-px bg-accent md:left-1/2 origin-top" 
-        style={{ scaleY: reduced ? 1 : scaleY }} 
+        className="absolute left-4 top-0 w-px bg-accent origin-top" 
+        style={{ height: "100%", scaleY: shouldAnimate ? scaleY : 1 }} 
       />
       
-      <div className="space-y-16">
+      <div className="space-y-10 sm:space-y-12">
         {items.map((item, index) => (
-          <Reveal key={`${item.title}-${item.period}`} delay={index * 0.08} variant={index % 2 === 0 ? "left" : "right"}>
-            <article className="relative grid gap-8 pl-12 md:grid-cols-2 md:gap-16 md:pl-0">
-              
-              {/* Node on the line */}
-              <span aria-hidden className="absolute left-[11px] top-3 z-10 h-3 w-3 rounded-full border-2 border-background bg-accent md:left-[calc(50%-6px)]" />
-              
-              <div className={index % 2 === 0 ? "md:text-right" : "md:col-start-2"}>
-                <div className={`flex items-center gap-2 text-accent mb-3 ${index % 2 === 0 ? "md:justify-end" : ""}`}>
-                  <CalendarDaysIcon className="h-4 w-4" />
-                  <p className="font-mono text-xs uppercase tracking-widest">{item.period}</p>
-                </div>
-                <h3 className="text-xl font-medium text-foreground mb-2">{item.title}</h3>
-                <div className={`flex items-center gap-2 text-muted ${index % 2 === 0 ? "md:justify-end" : ""}`}>
-                  <BuildingOfficeIcon className="h-4 w-4 shrink-0" />
-                  <p className="text-sm">{item.organization}</p>
-                </div>
+          <Reveal key={`${type}-${item.title}-${item.period}`} delay={index * 0.06}>
+            <article className="relative pl-10 sm:pl-14 lg:pl-16">
+              {/* Number + Node */}
+              <div className="absolute left-0 top-1 sm:top-2 flex items-center gap-2">
+                <span className="font-mono text-[10px] sm:text-[11px] text-muted w-7 sm:w-8 text-right">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span aria-hidden className="relative z-10 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full border-2 border-background bg-accent">
+                  <span className="h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-background" />
+                </span>
               </div>
               
-              <div className={index % 2 === 0 ? "md:col-start-2 md:row-start-1" : ""}>
-                <div className="rounded-2xl p-6 bg-surface/50 border border-muted/10 transition-colors hover:border-accent/30">
-                  <p className="leading-relaxed text-muted text-sm">{item.description}</p>
-                  {item.tags?.length ? (
-                    <div className="mt-6 flex flex-wrap gap-2">
-                      {item.tags.map((tag) => (
-                        <span key={tag} className="px-2.5 py-1 rounded-md bg-muted/10 text-xs font-medium text-foreground">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
+              {/* Content */}
+              <div className="pt-1 pb-6 sm:pb-8 border-b border-subtle/50 last:border-0">
+                <header className="mb-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <h3 className="text-heading-md font-medium text-foreground">
+                      {item.title}
+                    </h3>
+                    <span className="px-2 py-0.5 rounded font-mono text-[10px] uppercase tracking-[0.1em] bg-subtle text-muted">
+                      {type === "experience" ? "Experience" : "Education"}
+                    </span>
+                  </div>
+                  <time className="font-mono text-[11px] text-accent whitespace-nowrap" dateTime={item.period}>
+                    {item.period}
+                  </time>
+                </header>
+                
+                <p className="text-body-md text-muted mb-3">
+                  {item.organization}
+                </p>
+                
+                <p className="text-body-sm text-muted leading-relaxed mb-4 max-w-prose">
+                  {item.description}
+                </p>
+                
+                {item.tags?.length && (
+                  <div className="flex flex-wrap gap-2">
+                    {item.tags.map((tag) => (
+                      <span key={tag} className="px-2.5 py-1 rounded font-mono text-[10px] text-muted bg-subtle border border-subtle">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
-              
             </article>
           </Reveal>
         ))}

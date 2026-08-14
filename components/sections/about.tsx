@@ -1,44 +1,55 @@
-import { profile } from "@/lib/profile";
-import Image from "next/image";
+"use client";
+
+import { Reveal } from "@/components/ui/motion";
 
 export function About() {
   return (
-    <section id="about" className="py-24 sm:py-32">
+    <section id="about" className="py-20 sm:py-28">
       <div className="section-shell">
-        <div className="max-w-3xl">
-          <h2 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl mb-6">
-            A quiet space to craft software.
-          </h2>
-          <p className="text-xl leading-relaxed text-muted mb-8">
-            {profile.about}
-          </p>
-        </div>
+        <div className="max-w-2xl">
+          <Reveal>
+            <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent mb-4">
+              About
+            </p>
+            <h2 className="text-display-sm font-light tracking-tight text-foreground sm:text-display-md mb-8 text-balance">
+              Building software that feels deliberate.
+            </h2>
+            <p className="text-body-lg text-muted leading-relaxed mb-12 max-w-prose">
+              BCA student at National PG College, Lucknow. Full-stack developer focused on the MERN stack — MongoDB, Express, React, and Node.js — with a growing interest in AI-assisted development workflows.
+            </p>
+          </Reveal>
 
-        <div className="mt-20 grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-8 items-center">
-          <div className="space-y-8 order-2 md:order-1">
-            <div>
-              <h3 className="text-lg font-medium text-foreground mb-3">Philosophy</h3>
-              <p className="text-muted leading-relaxed">
-                I believe the best products are built in the quiet hours. The time when distractions fade away, leaving only you, your text editor, and the problem to solve. I focus on building tools that feel fast, look beautiful, and respect the user&apos;s time.
-              </p>
+          <Reveal delay={0.08}>
+            <div className="space-y-8 border-t border-subtle pt-8">
+              <div>
+                <h3 className="text-heading-sm font-medium text-foreground mb-3">Philosophy</h3>
+                <p className="text-body-md text-muted leading-relaxed max-w-prose">
+                  The best products are built in quiet hours. When distractions fade, only the problem and the solution remain. I prioritize clarity over cleverness, performance over spectacle, and respect the user&apos;s time above all.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-heading-sm font-medium text-foreground mb-3">Current Focus</h3>
+                <ul className="space-y-3 text-body-md text-muted sm:text-body-lg">
+                  <li className="flex items-center gap-3">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent flex-shrink-0" />
+                    Scaling full-stack React applications with Next.js App Router
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent flex-shrink-0" />
+                    Type-safe APIs with tRPC and Zod validation
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent flex-shrink-0" />
+                    AI-assisted development: LLM integration, prompt engineering, tooling
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent flex-shrink-0" />
+                    Database optimization: MongoDB aggregation, SQL query performance
+                  </li>
+                </ul>
+              </div>
             </div>
-            <div>
-              <h3 className="text-lg font-medium text-foreground mb-3">Why I build</h3>
-              <p className="text-muted leading-relaxed">
-                There is something deeply satisfying about turning logic and code into a tangible experience. Whether it&apos;s a complex MERN stack application or a subtle UI interaction, I build software because it&apos;s the closest thing we have to modern magic.
-              </p>
-            </div>
-          </div>
-          
-          <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-muted/10 order-1 md:order-2">
-            <Image 
-              src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80" 
-              alt="Night coding setup" 
-              fill 
-              className="object-cover opacity-80 mix-blend-luminosity hover:mix-blend-normal transition-all duration-700"
-            />
-            <div className="absolute inset-0 border border-muted/20 rounded-2xl"></div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

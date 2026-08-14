@@ -1,37 +1,88 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import type { PropsWithChildren } from "react";
+import type { PropsWithChildren, ReactNode } from "react";
+import React from "react";
 import { cn } from "@/lib/utils";
+import { useDeviceCapabilities } from "@/hooks/use-device-capabilities";
 
 type RevealProps = PropsWithChildren<{
   className?: string;
   delay?: number;
   id?: string;
-  variant?: "up" | "left" | "right" | "scale";
 }>;
 
-export function Reveal({ children, className, delay = 0, id, variant = "up" }: RevealProps) {
+export function Reveal({ children, className, delay = 0, id }: RevealProps) {
   const prefersReducedMotion = useReducedMotion();
+  const { isLowEnd } = useDeviceCapabilities();
 
-  const variants = {
-    up: { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 } },
-    left: { initial: { opacity: 0, x: -24 }, whileInView: { opacity: 1, x: 0 } },
-    right: { initial: { opacity: 0, x: 24 }, whileInView: { opacity: 1, x: 0 } },
-    scale: { initial: { opacity: 0, scale: 0.96 }, whileInView: { opacity: 1, scale: 1 } },
-  } as const;
+  const shouldAnimate = !prefersReducedMotion && !isLowEnd;
 
   return (
     <motion.div
       id={id}
       className={className}
-      initial={prefersReducedMotion ? { opacity: 1, y: 0, x: 0, scale: 1 } : variants[variant].initial}
-      whileInView={prefersReducedMotion ? { opacity: 1, y: 0, x: 0, scale: 1 } : variants[variant].whileInView}
-      viewport={{ once: true, amount: 0.12, margin: "0px 0px -48px" }}
-      transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1], delay: Math.min(delay, 0.24) }}
+      initial={shouldAnimate ? { opacity: 0, y: 16 } : { opacity: 1, y: 0 }}
+      whileInView={shouldAnimate ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1, margin: "0px 0px -32px" }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: Math.min(delay, 0.2) }}
     >
       {children}
     </motion.div>
+  );
+}
+
+type StaggerItemProps = {
+  children: ReactNode;
+  className?: string;
+  baseDelay?: number;
+  stepDelay?: number;
+  index: number;
+};
+
+function StaggerItem({ children, className, baseDelay = 0, stepDelay = 0.04, index }: StaggerItemProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const { isLowEnd } = useDeviceCapabilities();
+
+  const shouldAnimate = !prefersReducedMotion && !isLowEnd;
+
+  return (
+    <motion.div
+      className={className}
+      initial={shouldAnimate ? { opacity: 0, y: 12 } : { opacity: 1, y: 0 }}
+      whileInView={shouldAnimate ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: baseDelay + index * stepDelay }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+type StaggerProps = {
+  children: ReactNode;
+  className?: string;
+  baseDelay?: number;
+  stepDelay?: number;
+};
+
+export function Stagger({ children, className, baseDelay = 0, stepDelay = 0.04 }: StaggerProps) {
+  return (
+    <div className={className}>
+      {React.Children.map(children, (child, index) => {
+        if (!React.isValidElement(child)) return child;
+        return (
+          <StaggerItem
+            key={child.key ?? index}
+            baseDelay={baseDelay}
+            stepDelay={stepDelay}
+            index={index}
+          >
+            {child}
+          </StaggerItem>
+        );
+      })}
+    </div>
   );
 }
 
@@ -48,9 +99,9 @@ export function SectionHeading({
 }) {
   return (
     <Reveal className={cn("mb-10 max-w-3xl sm:mb-14", className)}>
-      <p className="font-mono text-[11px] uppercase tracking-[0.36em] text-primary">{eyebrow}</p>
-      <h2 className="mt-4 text-3xl font-semibold tracking-normal text-balance md:text-5xl">{title}</h2>
-      {description ? <p className="mt-4 text-base leading-7 text-muted">{description}</p> : null}
+      <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent">{eyebrow}</p>
+      <h2 className="mt-4 text-display-sm font-light tracking-tight text-foreground text-balance">{title}</h2>
+      {description ? <p className="mt-4 text-body-lg text-muted leading-relaxed">{description}</p> : null}
     </Reveal>
   );
 }

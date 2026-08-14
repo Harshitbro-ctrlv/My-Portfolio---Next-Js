@@ -1,10 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
 import { leetcodeStats as defaultStats } from "@/lib/profile";
-import { SectionHeading } from "@/components/ui/motion";
+import { Reveal } from "@/components/ui/motion";
 
 interface LeetcodeStats {
   username: string;
@@ -21,6 +20,18 @@ interface LeetcodeStats {
   rank: string;
   recentProblems: string[];
 }
+
+const focusAreas = [
+  "Strings",
+  "Arrays",
+  "Two Pointers",
+  "Sliding Window",
+  "Stack",
+  "Palindrome",
+  "Hashing",
+  "C++",
+  "Python",
+];
 
 export function LeetCode() {
   const [leetcodeStats, setLeetcodeStats] = useState<LeetcodeStats>(defaultStats);
@@ -53,80 +64,148 @@ export function LeetCode() {
     };
   }, []);
 
+  const easyPct = leetcodeStats.totalEasy > 0 ? Math.round((leetcodeStats.easy / leetcodeStats.totalEasy) * 100) : 0;
+  const mediumPct = leetcodeStats.totalMedium > 0 ? Math.round((leetcodeStats.medium / leetcodeStats.totalMedium) * 100) : 0;
+  const hardPct = leetcodeStats.totalHard > 0 ? Math.round((leetcodeStats.hard / leetcodeStats.totalHard) * 100) : 0;
+
   return (
-    <section id="leetcode" className="py-24 sm:py-32">
+    <section id="leetcode" className="py-20 sm:py-28">
       <div className="section-shell">
-        <SectionHeading eyebrow="Algorithm" title="Problem solving." description="Consistent practice and algorithmic thinking." />
-        
-        <div className="mt-16 grid gap-8 lg:grid-cols-[1fr_1fr] items-start">
-          
-          <div className="p-8 rounded-3xl bg-surface border border-muted/10 flex flex-col h-full">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <p className="text-xs font-mono uppercase tracking-widest text-muted mb-1">@{leetcodeStats.username}</p>
-                <h3 className="text-2xl font-medium text-foreground">LeetCode Stats</h3>
-              </div>
-              <a href={leetcodeStats.profileUrl} target="_blank" rel="noreferrer" className="text-muted hover:text-accent transition-colors" aria-label="View LeetCode Profile">
-                <ArrowTopRightOnSquareIcon className="h-5 w-5" />
-              </a>
-            </div>
+        <Reveal>
+          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent mb-4">
+            Algorithm
+          </p>
+          <h2 className="text-display-sm font-light tracking-tight text-foreground sm:text-display-md text-balance">
+            How I practice problem solving.
+          </h2>
+          <p className="mt-4 text-body-md text-muted max-w-xl">
+            Consistent daily practice focused on pattern recognition, clean implementation, and understanding the why behind each solution.
+          </p>
+        </Reveal>
 
-            <div className="flex-1 grid grid-cols-2 gap-8 mb-8">
-              <div>
-                <p className="text-sm font-medium text-muted mb-1">Total Solved</p>
-                <p className="text-5xl font-semibold text-foreground tracking-tight">{leetcodeStats.totalSolved}</p>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-muted mb-1">Global Rank</p>
-                <p className="text-3xl font-medium text-foreground tracking-tight mt-3">#{leetcodeStats.rank}</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4 pt-8 border-t border-muted/10">
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted">Easy</p>
-                <p className="text-lg font-medium text-foreground">{leetcodeStats.easy} <span className="text-xs text-muted/50">/ {leetcodeStats.totalEasy}</span></p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted">Medium</p>
-                <p className="text-lg font-medium text-foreground">{leetcodeStats.medium} <span className="text-xs text-muted/50">/ {leetcodeStats.totalMedium}</span></p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted">Hard</p>
-                <p className="text-lg font-medium text-foreground">{leetcodeStats.hard} <span className="text-xs text-muted/50">/ {leetcodeStats.totalHard}</span></p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-8">
-            <div className="p-8 rounded-3xl bg-surface border border-muted/10">
-              <h3 className="text-lg font-medium text-foreground mb-6">Activity</h3>
-              <div className="grid grid-cols-2 gap-6">
+        <Reveal delay={0.06}>
+          <div className="mt-12 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+            {/* Main Stats Card */}
+            <article className="bg-surface border border-subtle rounded-xl overflow-hidden">
+              <header className="px-6 py-5 border-b border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                  <p className="text-sm text-muted mb-1">Active Days</p>
-                  <p className="text-2xl font-medium text-foreground">{leetcodeStats.activeDays}</p>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-1">@{leetcodeStats.username}</p>
+                  <h3 className="text-heading-md font-medium text-foreground">LeetCode Activity</h3>
                 </div>
-                <div>
-                  <p className="text-sm text-muted mb-1">Max Streak</p>
-                  <p className="text-2xl font-medium text-foreground">{leetcodeStats.maxStreak}</p>
-                </div>
-              </div>
-            </div>
+                <a
+                  href={leetcodeStats.profileUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-muted hover:text-accent transition-colors flex items-center gap-1"
+                  aria-label="View LeetCode Profile"
+                >
+                  <ArrowTopRightOnSquareIcon className="h-5 w-5" />
+                  <span className="font-mono text-[11px] text-muted">Profile</span>
+                </a>
+              </header>
 
-            <div className="p-8 rounded-3xl bg-surface border border-muted/10 flex-1">
-              <h3 className="text-lg font-medium text-foreground mb-4">Focus Areas</h3>
-              <div className="flex flex-wrap gap-2">
-                {["Strings", "Arrays", "Two Pointers", "Sliding Window", "Stack", "Palindrome", "Hashing", "C++", "Python"].map((tag) => (
-                  <span key={tag} className="px-3 py-1 rounded-full bg-muted/10 text-xs font-medium text-foreground">{tag}</span>
-                ))}
+              <div className="p-6 space-y-8">
+                {/* Primary Metrics */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+                  <div className="text-center sm:text-left">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted mb-1">Solved</p>
+                    <p className="text-display-sm font-light tracking-tight text-foreground">{leetcodeStats.totalSolved}</p>
+                  </div>
+                  <div className="text-center sm:text-left">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted mb-1">Global Rank</p>
+                    <p className="text-heading-lg font-medium text-foreground">#{leetcodeStats.rank}</p>
+                  </div>
+                  <div className="text-center sm:text-left">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted mb-1">Active Days</p>
+                    <p className="text-heading-md font-medium text-foreground">{leetcodeStats.activeDays}</p>
+                  </div>
+                  <div className="text-center sm:text-left">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted mb-1">Max Streak</p>
+                    <p className="text-heading-md font-medium text-foreground">{leetcodeStats.maxStreak}</p>
+                  </div>
+                </div>
+
+                {/* Difficulty Breakdown */}
+                <div className="border-t border-subtle pt-6">
+                  <h4 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted mb-4">Difficulty Distribution</h4>
+                  <dl className="space-y-4">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <dt className="font-medium text-sm text-foreground">Easy</dt>
+                        <dd className="font-mono text-sm text-muted">{leetcodeStats.easy} / {leetcodeStats.totalEasy}</dd>
+                      </div>
+                      <div className="h-1.5 bg-subtle rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-accent transition-all duration-500 ease-out"
+                          style={{ width: `${easyPct}%` }}
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <dt className="font-medium text-sm text-foreground">Medium</dt>
+                        <dd className="font-mono text-sm text-muted">{leetcodeStats.medium} / {leetcodeStats.totalMedium}</dd>
+                      </div>
+                      <div className="h-1.5 bg-subtle rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-accent transition-all duration-500 ease-out"
+                          style={{ width: `${mediumPct}%` }}
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <dt className="font-medium text-sm text-foreground">Hard</dt>
+                        <dd className="font-mono text-sm text-muted">{leetcodeStats.hard} / {leetcodeStats.totalHard}</dd>
+                      </div>
+                      <div className="h-1.5 bg-subtle rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-accent transition-all duration-500 ease-out"
+                          style={{ width: `${hardPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  </dl>
+                </div>
               </div>
-              <p className="mt-6 text-sm text-muted leading-relaxed">
-                Practicing data structures and algorithms to strengthen core engineering logic, optimize solutions, and write performant code.
-              </p>
-            </div>
+            </article>
+
+            {/* Focus Areas + Philosophy */}
+            <article className="space-y-6">
+              <div className="bg-surface border border-subtle rounded-xl p-6">
+                <h4 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted mb-4">Focus Areas</h4>
+                <div className="flex flex-wrap gap-2">
+                  {focusAreas.map((tag) => (
+                    <span key={tag} className="px-2.5 py-1 rounded font-mono text-[10px] text-muted bg-subtle border border-subtle">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-surface border border-subtle rounded-xl p-6">
+                <h4 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted mb-3">Approach</h4>
+                <p className="text-body-sm text-muted leading-relaxed">
+                  Prioritize understanding patterns over memorizing solutions. Write clean, readable code first — optimize after. Review and refactor every solved problem.
+                </p>
+              </div>
+
+              {leetcodeStats.recentProblems.length > 0 && (
+                <div className="bg-surface border border-subtle rounded-xl p-6">
+                  <h4 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted mb-3">Recent</h4>
+                  <ul className="space-y-2">
+                    {leetcodeStats.recentProblems.slice(0, 4).map((problem, i) => (
+                      <li key={i} className="flex items-center gap-2 text-body-sm text-muted">
+                        <span className="w-1.5 h-1.5 rounded-full bg-accent/50 flex-shrink-0" />
+                        <span className="truncate">{problem}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </article>
           </div>
-
-        </div>
+        </Reveal>
       </div>
     </section>
   );
