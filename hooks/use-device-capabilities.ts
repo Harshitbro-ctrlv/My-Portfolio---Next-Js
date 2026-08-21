@@ -19,6 +19,10 @@ export interface DeviceCapabilities {
   hasLowMemory: boolean;
   hasFewCores: boolean;
   connectionSlow: boolean;
+  isMobile: boolean;
+  deviceMemory: number | null;
+  hardwareConcurrency: number | null;
+  prefersReducedData: boolean;
 }
 
 export function useDeviceCapabilities(): DeviceCapabilities {
@@ -28,22 +32,41 @@ export function useDeviceCapabilities(): DeviceCapabilities {
     hasLowMemory: false,
     hasFewCores: false,
     connectionSlow: false,
+    isMobile: false,
+    deviceMemory: null,
+    hardwareConcurrency: null,
+    prefersReducedData: false,
   });
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReducedData = window.matchMedia("(prefers-reduced-data: reduce)").matches;
 
     const nav = navigator as NavigatorWithDeviceMemory;
-    const hasLowMemory = nav.deviceMemory !== undefined && nav.deviceMemory <= 4;
-    const hasFewCores = navigator.hardwareConcurrency !== undefined && navigator.hardwareConcurrency <= 4;
+    const deviceMemory = nav.deviceMemory ?? null;
+    const hasLowMemory = deviceMemory !== null && deviceMemory <= 4;
+
+    const hardwareConcurrency = navigator.hardwareConcurrency ?? null;
+    const hasFewCores = hardwareConcurrency !== null && hardwareConcurrency <= 4;
 
     let connectionSlow = false;
     const navConn = navigator as NavigatorWithConnection;
     if (navConn.connection) {
-      connectionSlow = navConn.connection.effectiveType === "slow-2g" || navConn.connection.effectiveType === "2g" || navConn.connection.saveData === true;
+      const effectiveType = navConn.connection.effectiveType;
+      const saveData = navConn.connection.saveData;
+      connectionSlow =
+        effectiveType === "slow-2g" ||
+        effectiveType === "2g" ||
+        effectiveType === "3g" ||
+        saveData === true;
     }
 
-    const isLowEnd = prefersReducedMotion || hasLowMemory || hasFewCores || connectionSlow;
+    const isMobile =
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+      (Boolean(navigator.maxTouchPoints) && navigator.maxTouchPoints > 2 && /MacIntel/.test(navigator.platform));
+
+    // Only consider truly constrained devices as low-end, not just 4GB/4-core desktops
+    const isLowEnd = prefersReducedMotion || connectionSlow || isMobile || (hasLowMemory && hasFewCores);
 
     setCapabilities({
       isLowEnd,
@@ -51,6 +74,10 @@ export function useDeviceCapabilities(): DeviceCapabilities {
       hasLowMemory,
       hasFewCores,
       connectionSlow,
+      isMobile,
+      deviceMemory,
+      hardwareConcurrency,
+      prefersReducedData,
     });
   }, []);
 

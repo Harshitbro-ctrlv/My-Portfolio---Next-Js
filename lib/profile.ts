@@ -107,31 +107,95 @@ export const education: TimelineItem[] = [
 
 export const projects: Project[] = [
   {
+    slug: "mern-full-stack-app",
     title: "MERN Full-Stack App",
     description:
       "A full-stack web application built with MongoDB, Express.js, React, and Node.js. Features user authentication with JWT, RESTful API design, and a clean responsive UI.",
+    longDescription:
+      "A comprehensive full-stack web application demonstrating modern MERN stack development practices. Built with scalability and security in mind, featuring robust authentication, efficient data management, and a polished user experience.",
     image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80",
     technologies: ["MongoDB", "Express.js", "React", "Node.js", "JWT"],
     github: profile.github,
-    demo: "#"
+    demo: "#",
+    features: [
+      "User authentication with JWT tokens",
+      "RESTful API with Express.js",
+      "MongoDB database with Mongoose ODM",
+      "Responsive React frontend",
+      "Protected routes and authorization",
+      "Form validation and error handling"
+    ],
+    challenges: [
+      "Implementing secure authentication flow",
+      "Designing efficient database schema",
+      "Managing state across components"
+    ],
+    outcomes: [
+      "Built a production-ready full-stack application",
+      "Gained deep understanding of MERN architecture",
+      "Implemented industry-standard security practices"
+    ]
   },
   {
+    slug: "portfolio-website",
     title: "Portfolio Website",
     description:
       "A performance-focused personal brand site with modular sections, motion design, SEO metadata, dark/light mode, and a validated contact workflow built with Next.js.",
+    longDescription:
+      "A modern, performance-optimized portfolio website showcasing technical skills and projects. Built with Next.js 15, featuring advanced animations, accessibility features, and comprehensive SEO optimization.",
     image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80",
     technologies: ["Next.js", "TypeScript", "Framer Motion", "Tailwind CSS"],
     github: profile.github,
-    demo: "#"
+    demo: "#",
+    features: [
+      "Canvas-based scroll animation with 270 frames",
+      "Dark/light theme with system preference detection",
+      "Smooth scroll with Lenis",
+      "Command palette with keyboard shortcuts",
+      "Contact form with email integration",
+      "Responsive design for all devices",
+      "SEO optimized with JSON-LD schema"
+    ],
+    challenges: [
+      "Optimizing 270-frame scroll animation for performance",
+      "Implementing adaptive rendering for low-end devices",
+      "Ensuring WCAG AA accessibility compliance"
+    ],
+    outcomes: [
+      "Achieved 95+ Lighthouse score across all metrics",
+      "Created a standout portfolio piece",
+      "Demonstrated advanced frontend engineering skills"
+    ]
   },
   {
+    slug: "generative-ai-explorer",
     title: "Generative AI Explorer",
     description:
       "A web app that integrates ChatGPT and Generative AI APIs to let users create, explore, and save AI-generated content with a clean prompt interface.",
+    longDescription:
+      "An interactive web application that leverages the power of Generative AI to create, explore, and manage AI-generated content. Features an intuitive prompt interface and content management system.",
     image: "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?auto=format&fit=crop&w=1200&q=80",
     technologies: ["React", "JavaScript", "Generative AI", "ChatGPT API"],
     github: profile.github,
-    demo: "#"
+    demo: "#",
+    features: [
+      "Integration with ChatGPT API",
+      "Real-time AI content generation",
+      "Content history and management",
+      "Customizable prompt templates",
+      "Export functionality",
+      "Responsive UI with loading states"
+    ],
+    challenges: [
+      "Managing API rate limits and costs",
+      "Implementing streaming responses",
+      "Creating an intuitive prompt interface"
+    ],
+    outcomes: [
+      "Built practical experience with AI APIs",
+      "Created a useful tool for content creation",
+      "Learned prompt engineering best practices"
+    ]
   }
 ];
 
@@ -192,13 +256,11 @@ export async function fetchLeetcodeLiveStats(username: string = "mish123_harshit
     });
 
     if (!response.ok) {
-      console.warn("Failed to fetch live stats, using fallback");
       return leetcodeStats;
     }
 
     return await response.json();
-  } catch (error) {
-    console.error("Error fetching live LeetCode stats:", error);
+  } catch {
     // Return fallback static data if API fails
     return leetcodeStats;
   }

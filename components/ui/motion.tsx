@@ -18,12 +18,26 @@ export function Reveal({ children, className, delay = 0, id }: RevealProps) {
 
   const shouldAnimate = !prefersReducedMotion && !isLowEnd;
 
+  // On low-end devices, use simple CSS-based animation instead of Framer Motion
+  // to avoid IntersectionObserver overhead and layout thrashing
+  if (!shouldAnimate) {
+    return (
+      <div
+        id={id}
+        className={cn(className, "animate-fade-in-up")}
+        style={{ animationDelay: `${Math.min(delay, 0.2)}s` }}
+      >
+        {children}
+      </div>
+    );
+  }
+
   return (
     <motion.div
       id={id}
       className={className}
-      initial={shouldAnimate ? { opacity: 0, y: 16 } : { opacity: 1, y: 0 }}
-      whileInView={shouldAnimate ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1, margin: "0px 0px -32px" }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: Math.min(delay, 0.2) }}
     >
@@ -45,14 +59,27 @@ function StaggerItem({ children, className, baseDelay = 0, stepDelay = 0.04, ind
   const { isLowEnd } = useDeviceCapabilities();
 
   const shouldAnimate = !prefersReducedMotion && !isLowEnd;
+  const totalDelay = baseDelay + index * stepDelay;
+
+  // On low-end devices, use CSS-based animation to avoid IntersectionObserver overhead
+  if (!shouldAnimate) {
+    return (
+      <div
+        className={cn(className, "animate-fade-in-up")}
+        style={{ animationDelay: `${Math.min(totalDelay, 0.3)}s` }}
+      >
+        {children}
+      </div>
+    );
+  }
 
   return (
     <motion.div
       className={className}
-      initial={shouldAnimate ? { opacity: 0, y: 12 } : { opacity: 1, y: 0 }}
-      whileInView={shouldAnimate ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: baseDelay + index * stepDelay }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: totalDelay }}
     >
       {children}
     </motion.div>

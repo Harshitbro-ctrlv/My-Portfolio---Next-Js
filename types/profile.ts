@@ -25,13 +25,18 @@ export type TimelineItem = {
 };
 
 export type Project = {
+  slug: string;
   title: string;
   description: string;
+  longDescription?: string;
   image: string;
   video?: string;
   technologies: string[];
   github?: string;
   demo?: string;
+  features?: string[];
+  challenges?: string[];
+  outcomes?: string[];
 };
 
 export type Certification = {

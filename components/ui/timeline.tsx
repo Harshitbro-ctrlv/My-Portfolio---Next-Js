@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { useRef, useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import type { TimelineItem } from "@/types/profile";
 import { Reveal } from "@/components/ui/motion";
 import { useDeviceCapabilities } from "@/hooks/use-device-capabilities";
@@ -16,9 +16,22 @@ export function Timeline({ items, type }: TimelineProps) {
   const reduced = useReducedMotion();
   const { isLowEnd } = useDeviceCapabilities();
   const shouldAnimate = !reduced && !isLowEnd;
-  
-  const { scrollYProgress } = useScroll({ target, offset: ["start 70%", "end 50%"] });
-  const scaleY = useSpring(scrollYProgress, { stiffness: 100, damping: 25, restDelta: 0.001 });
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    if (!shouldAnimate || !target.current) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const ratio = entry.intersectionRatio;
+        setProgress(Math.max(0, Math.min(1, ratio)));
+      },
+      { rootMargin: "0px", threshold: [0, 0.25, 0.5, 0.75, 1] }
+    );
+
+    observer.observe(target.current);
+    return () => observer.disconnect();
+  }, [shouldAnimate]);
 
   return (
     <div ref={target} className="relative mx-auto max-w-3xl">
@@ -26,10 +39,10 @@ export function Timeline({ items, type }: TimelineProps) {
       <div aria-hidden className="absolute left-4 top-0 bottom-0 w-px bg-subtle" />
       
       {/* Animated Progress Rule */}
-      <motion.div 
+      <div 
         aria-hidden 
-        className="absolute left-4 top-0 w-px bg-accent origin-top" 
-        style={{ height: "100%", scaleY: shouldAnimate ? scaleY : 1 }} 
+        className="absolute left-4 top-0 w-px bg-accent origin-top transition-transform duration-300 ease-out" 
+        style={{ height: "100%", transform: `scaleY(${shouldAnimate ? progress : 1})` }} 
       />
       
       <div className="space-y-10 sm:space-y-12">

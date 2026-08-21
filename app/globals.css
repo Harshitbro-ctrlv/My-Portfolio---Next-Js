@@ -8,7 +8,7 @@
     --foreground: #111111;
     --surface: #FFFFFF;
     --surface-secondary: #F5F4EF;
-    --muted: #6E6E6E;
+    --muted: #5A5A5A;
     --accent: #557A00;
     --border: rgba(0, 0, 0, 0.10);
     --subtle: rgba(0, 0, 0, 0.06);
@@ -41,7 +41,7 @@
     --foreground: #111111;
     --surface: #FFFFFF;
     --surface-secondary: #F5F4EF;
-    --muted: #6E6E6E;
+    --muted: #5A5A5A;
     --accent: #557A00;
     --border: rgba(0, 0, 0, 0.10);
     --subtle: rgba(0, 0, 0, 0.06);
@@ -57,6 +57,56 @@
   [data-theme-lock="true"] *::before,
   [data-theme-lock="true"] *::after {
     transition: none !important;
+  }
+
+  [data-low-end="true"] *,
+  [data-low-end="true"] *::before,
+  [data-low-end="true"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Disable complex gradients and shadows on low-end */
+  [data-low-end="true"] .bg-gradient-to-r,
+  [data-low-end="true"] .bg-gradient-to-b,
+  [data-low-end="true"] .bg-gradient-to-br,
+  [data-low-end="true"] .bg-gradient-to-bl,
+  [data-low-end="true"] .bg-gradient-to-t,
+  [data-low-end="true"] .bg-gradient-to-tr,
+  [data-low-end="true"] .bg-gradient-to-tl,
+  [data-low-end="true"] .from-accent\/5,
+  [data-low-end="true"] .via-transparent,
+  [data-low-end="true"] .to-transparent,
+  [data-low-end="true"] .opacity-10 {
+    background: none !important;
+  }
+
+  [data-low-end="true"] .shadow-2xl,
+  [data-low-end="true"] .shadow-xl,
+  [data-low-end="true"] .shadow-lg,
+  [data-low-end="true"] .shadow-md {
+    box-shadow: none !important;
+  }
+
+  [data-low-end="true"] .backdrop-blur-xl,
+  [data-low-end="true"] .backdrop-blur-md,
+  [data-low-end="true"] .backdrop-blur-sm,
+  [data-low-end="true"] .backdrop-blur {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Reduce paint complexity for images */
+  [data-low-end="true"] img {
+    content-visibility: auto;
+  }
+
+  /* Simplify border radius animations */
+  [data-low-end="true"] .rounded-xl,
+  [data-low-end="true"] .rounded-2xl,
+  [data-low-end="true"] .rounded-full {
+    border-radius: 0.5rem !important;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -81,6 +131,10 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  /* `hidden` creates a scroll container in Chromium and prevents the hero's
+     sticky viewport from pinning. `clip` prevents horizontal overflow without
+     becoming that containing scroll container. */
+  overflow-x: clip;
 }
 
 * {
@@ -139,18 +193,19 @@ html, body {
 .hero-scroll-wrapper {
   position: relative;
   width: 100%;
-  height: 350vh;
+  height: 500vh;
+  height: 500svh;
 }
 
 .hero-sticky-container {
   position: sticky;
   top: 0;
-  left: 0;
   width: 100%;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
   background: var(--background);
+  z-index: 0;
 }
 
 .hero-canvas {
@@ -159,9 +214,9 @@ html, body {
   left: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   transform: translateZ(0);
   backface-visibility: hidden;
+  will-change: transform;
 }
 
 .hero-canvas-vignette {
@@ -173,6 +228,12 @@ html, body {
     linear-gradient(180deg, rgba(0, 0, 0, 0.4), transparent 35%, rgba(0, 0, 0, 0.5));
   opacity: calc(0.9 - (var(--hero-progress, 0) * 0.5));
   transition: opacity 300ms ease;
+}
+
+.hero-overlay {
+  opacity: clamp(0, calc(1 - (var(--hero-progress, 0) / 0.14)), 1);
+  transform: translateY(calc(-36px * min(var(--hero-progress, 0) / 0.14, 1)));
+  transition: opacity 120ms linear;
 }
 
 .hero-title {
@@ -188,9 +249,81 @@ html, body {
   .animate-in {
     animation: fadeIn 0.5s ease-out forwards;
   }
-  
+
   .slide-up-in {
     animation: slideUp 0.6s ease-out forwards;
+  }
+
+  /* Low-end device fallback animations - CSS-only, no JS overhead */
+  .animate-fade-in-up {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeInUp 0.5s ease-out forwards;
+  }
+
+  @keyframes fadeInUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Content visibility for offscreen sections - huge performance win */
+  .content-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 500px;
+  }
+
+  .content-auto-lg {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 800px;
+  }
+
+  .content-auto-xl {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 1200px;
+  }
+
+  /* Performance utilities */
+  .will-change-transform {
+    will-change: transform;
+  }
+
+  .will-change-opacity {
+    will-change: opacity;
+  }
+
+  .will-change-scroll {
+    will-change: scroll-position;
+  }
+
+  .contain-layout {
+    contain: layout;
+  }
+
+  .contain-paint {
+    contain: paint;
+  }
+
+  .contain-strict {
+    contain: strict;
+  }
+
+  .contain-content {
+    contain: content;
+  }
+
+  /* GPU acceleration hints */
+  .gpu-accelerated {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+
+  /* Reduce layout thrashing */
+  .layout-optimized {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 1000px;
   }
 }
 

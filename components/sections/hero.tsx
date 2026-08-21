@@ -1,396 +1,323 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { ArrowTopRightOnSquareIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
-import { useDeviceCapabilities } from "@/hooks/use-device-capabilities";
 
-const TOTAL_FRAMES = 270;
-const CONCURRENCY_LIMIT = 16;
-const LOAD_TIMEOUT = 12000;
+const FRAME_COUNT = 270;
+const FRAME_LOAD_CONCURRENCY = 6;
+const MAX_DEVICE_PIXEL_RATIO = 2;
 
-const getFramePath = (index: number) =>
-  `/hero_Images/ezgif-frame-${String(Math.min(Math.max(1, index), TOTAL_FRAMES)).padStart(3, "0")}.jpg`;
+function framePath(index: number) {
+  const clampedIndex = Math.min(Math.max(index, 0), FRAME_COUNT - 1);
+  return `/hero_Images/ezgif-frame-${String(clampedIndex + 1).padStart(3, "0")}.jpg`;
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
 
 export function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [loadingProgress, setLoadingProgress] = useState(0);
-  const [loadedFrameCount, setLoadedFrameCount] = useState(0);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  const isLoadedRef = useRef(false);
-  const imagesRef = useRef<(HTMLImageElement | null)[]>(new Array(TOTAL_FRAMES).fill(null));
-  const currentFrameIndexRef = useRef(0);
-  const lastDrawnImgRef = useRef<HTMLImageElement | null>(null);
-  const rafIdRef = useRef<number | null>(null);
-
-  const { isLowEnd, prefersReducedMotion } = useDeviceCapabilities();
+  const imagesRef = useRef<(HTMLImageElement | null)[]>(Array(FRAME_COUNT).fill(null));
+  const queuedFramesRef = useRef(new Set<number>());
+  const frameQueueRef = useRef<number[]>([]);
+  const activeLoadsRef = useRef(0);
+  const currentFrameRef = useRef(0);
+  const drawnFrameRef = useRef(-1);
+  const lastDrawableImageRef = useRef<HTMLImageElement | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const isUnmountedRef = useRef(false);
+  const [isFirstFrameReady, setIsFirstFrameReady] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   useEffect(() => {
-    isLoadedRef.current = isLoaded;
-  }, [isLoaded]);
-
-  // Canvas drawing function with fallback to closest loaded frame
-  const drawFrame = useCallback((frameIdx: number) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const images = imagesRef.current;
-    let img: HTMLImageElement | null = null;
-
-    if (images[frameIdx]?.complete && images[frameIdx]?.naturalWidth) {
-      img = images[frameIdx];
-    } else {
-      // Find closest loaded frame
-      for (let offset = 1; offset < 35; offset++) {
-        const prev = frameIdx - offset;
-        if (prev >= 0 && images[prev]?.complete && images[prev]?.naturalWidth) {
-          img = images[prev];
-          break;
-        }
-        const next = frameIdx + offset;
-        if (next < TOTAL_FRAMES && images[next]?.complete && images[next]?.naturalWidth) {
-          img = images[next];
-          break;
-        }
-      }
-      if (!img) {
-        img = lastDrawnImgRef.current;
-      }
-    }
-
-    if (!img || !img.complete || !img.naturalWidth) return;
-
-    lastDrawnImgRef.current = img;
-
-    const canvasWidth = canvas.width;
-    const canvasHeight = canvas.height;
-    const canvasRatio = canvasWidth / canvasHeight;
-    const imgRatio = img.naturalWidth / img.naturalHeight;
-
-    let drawWidth = canvasWidth;
-    let drawHeight = canvasHeight;
-    let offsetX = 0;
-    let offsetY = 0;
-
-    if (canvasRatio > imgRatio) {
-      drawHeight = canvasWidth / imgRatio;
-      offsetY = (canvasHeight - drawHeight) / 2;
-    } else {
-      drawWidth = canvasHeight * imgRatio;
-      offsetX = (canvasWidth - drawWidth) / 2;
-    }
-
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+    // Check for reduced motion preference
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReducedMotion(mediaQuery.matches);
+    
+    const handleChange = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+    };
+    
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
-  // Resize canvas according to device pixel ratio
-  const resizeCanvas = useCallback(() => {
+  useEffect(() => {
+    const section = sectionRef.current;
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, isLowEnd ? 1.25 : 2);
-    canvas.width = Math.round(window.innerWidth * dpr);
-    canvas.height = Math.round(window.innerHeight * dpr);
-    drawFrame(currentFrameIndexRef.current);
-  }, [drawFrame, isLowEnd]);
+    if (!section || !canvas) return;
 
-  useEffect(() => {
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    isUnmountedRef.current = false;
+
+    // If user prefers reduced motion, only load and show the first frame
     if (prefersReducedMotion) {
-      setIsLoaded(true);
-      return;
-    }
+      const drawStaticFrame = () => {
+        const image = imagesRef.current[0];
+        if (!image || !image.complete || image.naturalWidth === 0) return;
+        
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const imageRatio = image.naturalWidth / image.naturalHeight;
+        const canvasRatio = canvasWidth / canvasHeight;
 
-    let destroyed = false;
-    let loadedCount = 0;
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        let drawWidth = canvasWidth;
+        let drawHeight = canvasHeight;
+        let offsetX = 0;
+        let offsetY = 0;
 
-    // Preload single frame helper
-    const preloadImage = (index: number): Promise<HTMLImageElement> => {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.decoding = "async";
-
-        const onFinish = () => {
-          img.onload = null;
-          img.onerror = null;
-          if (!destroyed) {
-            loadedCount++;
-            setLoadedFrameCount(loadedCount);
-            setLoadingProgress(Math.round((loadedCount / TOTAL_FRAMES) * 100));
-          }
-          resolve(img);
-        };
-
-        img.onload = onFinish;
-        img.onerror = onFinish;
-        img.src = getFramePath(index);
-        imagesRef.current[index - 1] = img;
-      });
-    };
-
-    // Concurrent pool preloader
-    const preloadAllFrames = async () => {
-      // Step 1: Preload frame 1 first so we can paint immediately
-      await preloadImage(1);
-      if (destroyed) return;
-      resizeCanvas();
-      drawFrame(0);
-
-      // Step 2: Concurrently load all frames in parallel pool
-      const queue: number[] = [];
-      for (let i = 2; i <= TOTAL_FRAMES; i++) {
-        queue.push(i);
-      }
-
-      const concurrency = isLowEnd ? 8 : CONCURRENCY_LIMIT;
-      const workers = Array.from({ length: concurrency }, async () => {
-        while (queue.length > 0 && !destroyed) {
-          const nextIndex = queue.shift();
-          if (nextIndex !== undefined) {
-            await preloadImage(nextIndex);
-          }
+        if (canvasRatio > imageRatio) {
+          drawHeight = canvasWidth / imageRatio;
+          offsetY = (canvasHeight - drawHeight) / 2;
+        } else {
+          drawWidth = canvasHeight * imageRatio;
+          offsetX = (canvasWidth - drawWidth) / 2;
         }
-      });
 
-      // Timeout fallback to ensure UI is never stuck
-      const timeoutPromise = new Promise((resolve) => setTimeout(resolve, LOAD_TIMEOUT));
+        context.clearRect(0, 0, canvasWidth, canvasHeight);
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = "high";
+        context.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
+      };
 
-      await Promise.race([Promise.all(workers), timeoutPromise]);
+      const resizeCanvas = () => {
+        const bounds = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, MAX_DEVICE_PIXEL_RATIO);
+        const width = Math.max(1, Math.round(bounds.width * dpr));
+        const height = Math.max(1, Math.round(bounds.height * dpr));
 
-      if (!destroyed) {
-        setLoadingProgress(100);
-        setTimeout(() => {
-          if (!destroyed) {
-            setIsLoaded(true);
-            drawFrame(currentFrameIndexRef.current);
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+
+        drawStaticFrame();
+      };
+
+      const loadFirstFrame = () => {
+        if (imagesRef.current[0]) return;
+        
+        const image = new Image();
+        image.decoding = "async";
+        imagesRef.current[0] = image;
+        
+        image.onload = () => {
+          if (!isUnmountedRef.current) {
+            setIsFirstFrameReady(true);
+            resizeCanvas();
           }
-        }, 200);
-      }
-    };
+        };
+        
+        image.src = framePath(0);
+      };
 
-    preloadAllFrames();
+      loadFirstFrame();
+      window.addEventListener("resize", resizeCanvas, { passive: true });
+      resizeCanvas();
 
-    // Scroll listener with RAF throttling
-    const handleScroll = () => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const totalScrollDistance = containerRef.current.offsetHeight - window.innerHeight;
-      if (totalScrollDistance <= 0) return;
-
-      const currentScroll = -rect.top;
-      const progress = Math.max(0, Math.min(1, currentScroll / totalScrollDistance));
-
-      setScrollProgress(progress);
-
-      const targetFrame = Math.min(
-        TOTAL_FRAMES - 1,
-        Math.max(0, Math.floor(progress * (TOTAL_FRAMES - 1)))
-      );
-
-      currentFrameIndexRef.current = targetFrame;
-
-      if (rafIdRef.current === null) {
-        rafIdRef.current = requestAnimationFrame(() => {
-          drawFrame(currentFrameIndexRef.current);
-          document.documentElement.style.setProperty("--hero-progress", String(progress));
-          document.documentElement.setAttribute(
-            "data-scroll-theme",
-            progress > 0.52 || !prefersDark ? "light" : "dark"
-          );
-          rafIdRef.current = null;
-        });
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-
-    return () => {
-      destroyed = true;
-      if (rafIdRef.current !== null) {
-        cancelAnimationFrame(rafIdRef.current);
-      }
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", resizeCanvas);
-    };
-  }, [drawFrame, isLowEnd, prefersReducedMotion, resizeCanvas]);
-
-  // Lock scroll while loading
-  useEffect(() => {
-    if (!isLoaded) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
+      return () => {
+        isUnmountedRef.current = true;
+        window.removeEventListener("resize", resizeCanvas);
+      };
     }
-    return () => {
-      document.body.style.overflow = "auto";
+
+    const drawFrame = (frameIndex: number, force = false) => {
+      const requestedImage = imagesRef.current[frameIndex];
+      const image = requestedImage?.complete && requestedImage.naturalWidth > 0
+        ? requestedImage
+        : lastDrawableImageRef.current;
+
+      if (!image || !image.complete || image.naturalWidth === 0) return;
+      if (!force && frameIndex === drawnFrameRef.current && image === lastDrawableImageRef.current) return;
+
+      const canvasWidth = canvas.width;
+      const canvasHeight = canvas.height;
+      const imageRatio = image.naturalWidth / image.naturalHeight;
+      const canvasRatio = canvasWidth / canvasHeight;
+
+      let drawWidth = canvasWidth;
+      let drawHeight = canvasHeight;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      if (canvasRatio > imageRatio) {
+        drawHeight = canvasWidth / imageRatio;
+        offsetY = (canvasHeight - drawHeight) / 2;
+      } else {
+        drawWidth = canvasHeight * imageRatio;
+        offsetX = (canvasWidth - drawWidth) / 2;
+      }
+
+      context.clearRect(0, 0, canvasWidth, canvasHeight);
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
+
+      lastDrawableImageRef.current = image;
+      drawnFrameRef.current = frameIndex;
     };
-  }, [isLoaded]);
 
-  // Calculate dynamic opacity and transform for hero content based on scroll
-  // Hero text fully disappears by scrollProgress = 0.15 so the 270 frames play unobscured
-  const textOpacity = Math.max(0, Math.min(1, 1 - scrollProgress / 0.14));
-  const textTranslateY = -(scrollProgress / 0.14) * 36;
-  const isTextHidden = scrollProgress > 0.15;
+    const resizeCanvas = () => {
+      const bounds = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DEVICE_PIXEL_RATIO);
+      const width = Math.max(1, Math.round(bounds.width * dpr));
+      const height = Math.max(1, Math.round(bounds.height * dpr));
 
-  if (prefersReducedMotion) {
-    return (
-      <div className="relative w-full py-24 sm:py-32 min-h-[85vh] flex items-center justify-center bg-background">
-        <div className="section-shell max-w-3xl text-center">
-          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent mb-4">
-            BASED IN LUCKNOW · INDIA
-          </p>
-          <h1 className="text-display-lg font-light tracking-tight text-foreground mb-6 text-balance">
-            Building software that feels deliberate.
-          </h1>
-          <p className="text-body-lg text-muted mb-10 max-w-xl mx-auto">
-            BCA student at National PG College. Full-stack developer crafting deliberate software with MERN stack and modern AI tools.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center mb-16">
-            <a href="#projects" className="btn btn-primary px-5 py-2.5 sm:px-6 sm:py-3">
-              View selected work
-              <ArrowTopRightOnSquareIcon className="h-4 w-4" />
-            </a>
-            <a href="#contact" className="btn btn-secondary px-5 py-2.5 sm:px-6 sm:py-3">
-              Contact me
-            </a>
-          </div>
-          <div className="flex flex-wrap justify-center gap-x-8 gap-y-3 text-muted text-sm font-mono border-t border-subtle pt-8">
-            <span>BCA / National PG College</span>
-            <span>Full-stack development</span>
-            <span>AI / modern web technologies</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+
+      drawFrame(currentFrameRef.current, true);
+    };
+
+    const updateFromScroll = () => {
+      animationFrameRef.current = null;
+
+      const sectionRect = section.getBoundingClientRect();
+      const stickyViewportHeight = canvas.getBoundingClientRect().height;
+      const scrollableDistance = section.offsetHeight - stickyViewportHeight;
+      const currentScroll = -sectionRect.top;
+      const progress = scrollableDistance > 0
+        ? clamp(currentScroll / scrollableDistance, 0, 1)
+        : 0;
+      const frameIndex = clamp(Math.round(progress * (FRAME_COUNT - 1)), 0, FRAME_COUNT - 1);
+
+      currentFrameRef.current = frameIndex;
+      section.style.setProperty("--hero-progress", String(progress));
+      enqueueFrame(frameIndex, true);
+      drawFrame(frameIndex);
+    };
+
+    const scheduleUpdate = () => {
+      if (animationFrameRef.current === null) {
+        animationFrameRef.current = requestAnimationFrame(updateFromScroll);
+      }
+    };
+
+    function loadFrame(index: number) {
+      if (imagesRef.current[index]) return;
+
+      const image = new Image();
+      image.decoding = "async";
+      imagesRef.current[index] = image;
+
+      image.onload = () => {
+        if (!isUnmountedRef.current) {
+          if (index === 0) setIsFirstFrameReady(true);
+          if (index === currentFrameRef.current) scheduleUpdate();
+        }
+        activeLoadsRef.current -= 1;
+        processFrameQueue();
+      };
+
+      image.onerror = () => {
+        // Keep the failed image reference so a scroll never causes repeated requests.
+        activeLoadsRef.current -= 1;
+        processFrameQueue();
+      };
+
+      image.src = framePath(index);
+    }
+
+    function processFrameQueue() {
+      while (
+        activeLoadsRef.current < FRAME_LOAD_CONCURRENCY &&
+        frameQueueRef.current.length > 0 &&
+        !isUnmountedRef.current
+      ) {
+        const index = frameQueueRef.current.shift();
+        if (index === undefined) break;
+        queuedFramesRef.current.delete(index);
+
+        if (imagesRef.current[index]) continue;
+        activeLoadsRef.current += 1;
+        loadFrame(index);
+      }
+    }
+
+    function enqueueFrame(index: number, prioritize = false) {
+      if (imagesRef.current[index]) return;
+
+      if (queuedFramesRef.current.has(index)) {
+        if (prioritize) {
+          frameQueueRef.current = frameQueueRef.current.filter((queuedIndex) => queuedIndex !== index);
+          frameQueueRef.current.unshift(index);
+        }
+        return;
+      }
+
+      queuedFramesRef.current.add(index);
+      if (prioritize) frameQueueRef.current.unshift(index);
+      else frameQueueRef.current.push(index);
+      processFrameQueue();
+    }
+
+    // Frame 001 is intentionally requested before the remaining sequence.
+    enqueueFrame(0, true);
+    for (let index = 1; index < FRAME_COUNT; index += 1) enqueueFrame(index);
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", resizeCanvas, { passive: true });
+    resizeCanvas();
+    scheduleUpdate();
+
+    return () => {
+      isUnmountedRef.current = true;
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", resizeCanvas);
+      if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
+    };
+  }, [prefersReducedMotion]);
 
   return (
-    <section id="hero" className="relative p-0 border-none m-0">
-      {/* Modern Loading Screen Overlay */}
-      <AnimatePresence>
-        {!isLoaded && (
-          <motion.div
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 0.99 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#090909] text-white"
-          >
-            <div className="relative flex flex-col items-center gap-8 w-full max-w-sm px-6 text-center">
-              {/* Glowing Monogram */}
-              <div className="relative flex items-center justify-center">
-                <div className="absolute -inset-2 bg-gradient-to-r from-[#B8FF4A]/30 to-[#B8FF4A]/10 rounded-2xl blur-xl animate-pulse" />
-                <div className="relative grid h-16 w-16 place-items-center rounded-2xl bg-black/60 border border-white/10 backdrop-blur-xl shadow-2xl shadow-[#B8FF4A]/20">
-                  <span className="font-mono text-xl font-bold tracking-tight text-[#B8FF4A]">
-                    HM
-                  </span>
-                </div>
+    <section ref={sectionRef} id="hero" className="hero-scroll-wrapper">
+      <div className="hero-sticky-container">
+        <canvas ref={canvasRef} className="hero-canvas" aria-label="Scroll-controlled hero animation" />
+        <div aria-hidden className="hero-canvas-vignette" />
+
+        <div className="hero-overlay absolute inset-0 z-10 flex flex-col items-center justify-between px-4 pb-8 pt-24 sm:px-6 sm:pt-28">
+          <div className="flex flex-1 items-center justify-center w-full">
+            <div className="hero-title max-w-3xl w-full rounded-2xl border border-white/10 bg-black/40 px-6 py-8 text-center shadow-2xl shadow-black/50 backdrop-blur-md sm:px-10 sm:py-10">
+              <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.3em] text-[#B8FF4A]">
+                BASED IN LUCKNOW · INDIA
+              </p>
+              <h1 className="mb-5 text-3xl font-light tracking-tight text-white text-balance sm:text-5xl md:text-6xl">
+                Building software that feels deliberate.
+              </h1>
+              <p className="mx-auto mb-8 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base md:text-lg">
+                BCA student at National PG College. Full-stack developer crafting deliberate software with MERN stack and modern AI tools.
+              </p>
+              <div className="mb-8 flex flex-col justify-center gap-3 sm:flex-row">
+                <a href="#projects" className="btn btn-primary bg-[#B8FF4A] px-5 py-2.5 font-semibold text-black hover:bg-[#a6eb3e] sm:px-6 sm:py-3">
+                  View selected work
+                  <ArrowTopRightOnSquareIcon className="h-4 w-4" />
+                </a>
+                <a href="#contact" className="btn btn-secondary border-white/20 bg-white/10 px-5 py-2.5 text-white backdrop-blur-sm hover:border-white/30 hover:bg-white/20 sm:px-6 sm:py-3">
+                  Contact me
+                </a>
               </div>
-
-              {/* Title & Progress Info */}
-              <div className="space-y-2">
-                <p className="font-mono text-xs uppercase tracking-[0.25em] text-[#B8FF4A]">
-                  INITIALIZING EXPERIENCE
-                </p>
-                <div className="font-mono text-4xl font-light tracking-tight text-white">
-                  {loadingProgress}%
-                </div>
-                <p className="font-mono text-[11px] text-white/50 tracking-wider">
-                  Loaded {loadedFrameCount} / {TOTAL_FRAMES} frames
-                </p>
+              <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-white/10 pt-5 font-mono text-xs text-white/60 sm:text-sm">
+                <span>BCA / National PG College</span>
+                <span>•</span>
+                <span>Full-stack development</span>
+                <span>•</span>
+                <span>AI & modern web</span>
               </div>
-
-              {/* Modern Shimmer Progress Bar */}
-              <div className="relative h-1.5 w-full bg-white/10 overflow-hidden rounded-full p-[1px]">
-                <motion.div
-                  className="h-full bg-gradient-to-r from-[#B8FF4A] to-[#86efac] rounded-full shadow-[0_0_12px_rgba(184,255,74,0.6)]"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${loadingProgress}%` }}
-                  transition={{ ease: "easeOut", duration: 0.2 }}
-                />
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Hero Canvas Scroll Wrapper */}
-      <div ref={containerRef} className="hero-scroll-wrapper">
-        <div className="hero-sticky-container">
-          <canvas
-            ref={canvasRef}
-            className="hero-canvas"
-            style={{ willChange: "transform" }}
-          />
-          <div aria-hidden className="hero-canvas-vignette" />
-
-          {/* Hero Content Overlay with Clearance for Fixed Navbar */}
-          <div
-            className={`absolute inset-0 flex flex-col items-center justify-between z-10 px-4 sm:px-6 pt-24 sm:pt-28 pb-8 transition-all duration-300 ${
-              isTextHidden ? "pointer-events-none" : ""
-            }`}
-            style={{
-              opacity: textOpacity,
-              transform: `translateY(${textTranslateY}px)`,
-              visibility: isTextHidden ? "hidden" : "visible",
-            }}
-          >
-            <div className="flex-1 flex items-center justify-center w-full">
-              <div className="max-w-3xl w-full text-center pointer-events-auto hero-title bg-black/40 backdrop-blur-md px-6 py-8 sm:px-10 sm:py-10 rounded-2xl border border-white/10 shadow-2xl shadow-black/50">
-                <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-[#B8FF4A] mb-3">
-                  BASED IN LUCKNOW · INDIA
-                </p>
-                <h1 className="text-3xl sm:text-5xl md:text-6xl font-light tracking-tight text-white mb-5 text-balance">
-                  Building software that feels deliberate.
-                </h1>
-                <p className="text-sm sm:text-base md:text-lg text-white/80 mb-8 max-w-xl mx-auto leading-relaxed">
-                  BCA student at National PG College. Full-stack developer crafting deliberate software with MERN stack and modern AI tools.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3 justify-center mb-8">
-                  <a
-                    href="#projects"
-                    className="btn btn-primary px-5 py-2.5 sm:px-6 sm:py-3 bg-[#B8FF4A] text-black hover:bg-[#a6eb3e] font-semibold"
-                  >
-                    View selected work
-                    <ArrowTopRightOnSquareIcon className="h-4 w-4" />
-                  </a>
-                  <a
-                    href="#contact"
-                    className="btn btn-secondary px-5 py-2.5 sm:px-6 sm:py-3 bg-white/10 border-white/20 text-white hover:bg-white/20 hover:border-white/30 backdrop-blur-sm"
-                  >
-                    Contact me
-                  </a>
-                </div>
-                <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-white/60 text-xs sm:text-sm font-mono border-t border-white/10 pt-5">
-                  <span>BCA / National PG College</span>
-                  <span>•</span>
-                  <span>Full-stack development</span>
-                  <span>•</span>
-                  <span>AI &amp; modern web</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Scroll Indicator */}
-            <div
-              className="flex flex-col items-center gap-1.5 font-mono text-xs tracking-widest text-white/70 transition-opacity duration-300"
-              style={{
-                opacity: Math.max(0, 1 - scrollProgress * 15),
-              }}
-            >
-              <span>SCROLL TO EXPLORE</span>
-              <ChevronDownIcon className="h-4 w-4 animate-bounce" />
             </div>
           </div>
+
+          <div className="hero-scroll-hint flex flex-col items-center gap-1.5 font-mono text-xs tracking-widest text-white/70">
+            <span>SCROLL TO EXPLORE</span>
+            <ChevronDownIcon className="h-4 w-4 animate-bounce" />
+          </div>
         </div>
+
+        {!isFirstFrameReady && <div aria-hidden className="absolute inset-0 z-20 bg-[#090909]" />}
       </div>
     </section>
   );

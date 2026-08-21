@@ -1,0 +1,46 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#090909"/>
+  
+  <!-- Gradient overlay -->
+  <defs>
+    <radialGradient id="grad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#B8FF4A;stop-opacity:0.1" />
+      <stop offset="100%" style="stop-color:#090909;stop-opacity:0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#grad)"/>
+  
+  <!-- Main content -->
+  <text x="600" y="200" font-family="system-ui, -apple-system, sans-serif" font-size="72" font-weight="300" fill="#F3F1EA" text-anchor="middle" letter-spacing="-1">
+    Harshit Mishra
+  </text>
+  
+  <text x="600" y="270" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="400" fill="#B8FF4A" text-anchor="middle">
+    MERN Stack Developer
+  </text>
+  
+  <text x="600" y="350" font-family="system-ui, -apple-system, sans-serif" font-size="24" fill="#9A9A9A" text-anchor="middle">
+    Building software that feels deliberate
+  </text>
+  
+  <!-- Tags -->
+  <g transform="translate(300, 430)">
+    <rect x="0" y="0" width="140" height="40" rx="20" fill="#111111" stroke="#B8FF4A" stroke-width="1"/>
+    <text x="70" y="26" font-family="monospace" font-size="16" fill="#B8FF4A" text-anchor="middle">React</text>
+  </g>
+  
+  <g transform="translate(460, 430)">
+    <rect x="0" y="0" width="140" height="40" rx="20" fill="#111111" stroke="#B8FF4A" stroke-width="1"/>
+    <text x="70" y="26" font-family="monospace" font-size="16" fill="#B8FF4A" text-anchor="middle">Node.js</text>
+  </g>
+  
+  <g transform="translate(620, 430)">
+    <rect x="0" y="0" width="160" height="40" rx="20" fill="#111111" stroke="#B8FF4A" stroke-width="1"/>
+    <text x="80" y="26" font-family="monospace" font-size="16" fill="#B8FF4A" text-anchor="middle">TypeScript</text>
+  </g>
+  
+  <!-- Footer -->
+  <text x="600" y="560" font-family="monospace" font-size="14" fill="#6E6E6E" text-anchor="middle" letter-spacing="3">
+    BASED IN LUCKNOW · INDIA
+  </text>
+</svg>

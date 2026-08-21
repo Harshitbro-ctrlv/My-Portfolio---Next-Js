@@ -16,7 +16,7 @@ const testimonials = [
 
 export function Testimonials() {
   return (
-    <section className="py-14 sm:py-24">
+    <section className="py-14 sm:py-24 content-auto">
       <div className="section-shell">
         <SectionHeading eyebrow="Testimonials" title="Designed for social proof when you are ready." />
         <div className="grid gap-4 md:grid-cols-2">

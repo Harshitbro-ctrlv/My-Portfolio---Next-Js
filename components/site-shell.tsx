@@ -1,66 +1,45 @@
 "use client";
 
-import Lenis from "lenis";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-} from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
 import { CommandPalette } from "@/features/command-palette/command-palette";
 import { Navbar } from "@/components/navbar";
 import { useDeviceCapabilities } from "@/hooks/use-device-capabilities";
+import { ScrollManagerProvider, useScrollProgress } from "@/components/scroll-manager";
+import { LenisProvider } from "@/components/lenis-context";
+
+function ScrollProgressIndicator() {
+  const scrollProgress = useScrollProgress();
+  const prefersReducedMotion = useReducedMotion();
+  const { isLowEnd, isMobile } = useDeviceCapabilities();
+
+  const shouldAnimateScroll = !prefersReducedMotion && !isLowEnd && !isMobile;
+
+  if (!shouldAnimateScroll) return null;
+
+  return (
+    <div
+      aria-hidden
+      className="fixed left-0 top-0 z-[90] h-0.5 w-full origin-left pointer-events-none scroll-progress-bar"
+      style={{
+        transformOrigin: "left center",
+        transform: `scaleX(${scrollProgress})`,
+        background: "var(--accent)",
+        willChange: "transform",
+        transition: "transform 0.1s linear",
+      }}
+    />
+  );
+}
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
-  const lenisRef = useRef<Lenis | null>(null);
-
-  const prefersReducedMotion = useReducedMotion();
   const { isLowEnd } = useDeviceCapabilities();
 
-  const { scrollYProgress } = useScroll();
-
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 160,
-    damping: 32,
-    restDelta: 0.001,
-  });
-
   useEffect(() => {
-    const supportsDesktopMotion = window.matchMedia(
-      "(hover: hover) and (pointer: fine)"
-    ).matches;
-
-    if (prefersReducedMotion || !supportsDesktopMotion || isLowEnd) return;
-
-    const lenis = new Lenis({
-      duration: 1.05,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      syncTouch: false,
-      wheelMultiplier: 0.9,
-      anchors: { offset: -72 },
-    });
-
-    lenisRef.current = lenis;
-
-    let frame = 0;
-
-    const raf = (time: number) => {
-      lenis.raf(time);
-      frame = requestAnimationFrame(raf);
-    };
-
-    frame = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      lenis.destroy();
-      lenisRef.current = null;
-    };
-  }, [prefersReducedMotion, isLowEnd]);
+    document.documentElement.toggleAttribute("data-low-end", isLowEnd);
+  }, [isLowEnd]);
 
   useEffect(() => {
     const previous = window.history.scrollRestoration;
@@ -116,28 +95,21 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <>
-      {!isLowEnd && !prefersReducedMotion && (
-        <motion.div
-          aria-hidden
-          className="fixed left-0 top-0 z-[90] h-0.5 w-full origin-left pointer-events-none"
-          style={{
-            scaleX: progress,
-            background: "var(--accent)",
-          }}
+    <LenisProvider>
+      <ScrollManagerProvider>
+        <ScrollProgressIndicator />
+
+        <Navbar />
+
+        <main id="main-content">
+          {children}
+        </main>
+
+        <CommandPalette
+          open={paletteOpen}
+          onOpenChange={setPaletteOpen}
         />
-      )}
-
-      <Navbar />
-
-      <main id="main-content">
-        {children}
-      </main>
-
-      <CommandPalette
-        open={paletteOpen}
-        onOpenChange={setPaletteOpen}
-      />
-    </>
+      </ScrollManagerProvider>
+    </LenisProvider>
   );
 }

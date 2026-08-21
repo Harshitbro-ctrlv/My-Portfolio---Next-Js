@@ -34,14 +34,20 @@ interface ProblemTotals {
 }
 
 async function fetchLeetcodeProblemTotals(): Promise<ProblemTotals> {
-  const response = await fetch("https://leetcode.com/api/problems/all/", {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-      Accept: "application/json",
-      Referer: "https://leetcode.com/",
-    },
-    cache: "no-store",
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const response = await fetch("https://leetcode.com/api/problems/all/", {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        Accept: "application/json",
+        Referer: "https://leetcode.com/",
+      },
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
 
   if (!response.ok) {
     throw new Error(`Failed to fetch LeetCode problem totals: ${response.statusText}`);
@@ -65,6 +71,13 @@ async function fetchLeetcodeProblemTotals(): Promise<ProblemTotals> {
     totalMedium,
     totalHard,
   };
+  } catch (error) {
+    clearTimeout(timeoutId);
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new Error('Request timeout: LeetCode API took too long to respond');
+    }
+    throw error;
+  }
 }
 
 async function fetchFromGraphQL(username: string): Promise<LeetCodeStats> {
@@ -96,6 +109,9 @@ async function fetchFromGraphQL(username: string): Promise<LeetCodeStats> {
       }
     `;
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
     const response = await fetch(LEETCODE_API, {
       method: "POST",
       headers: {
@@ -109,17 +125,18 @@ async function fetchFromGraphQL(username: string): Promise<LeetCodeStats> {
         variables: { username }
       }),
       cache: "no-store",
+      signal: controller.signal,
     });
 
+    clearTimeout(timeoutId);
+
     if (!response.ok) {
-      console.error(`GraphQL API responded with status: ${response.status}`);
       throw new Error(`LeetCode GraphQL API error: ${response.statusText}`);
     }
 
     const result = await response.json();
 
     if (result.errors) {
-      console.error("GraphQL errors:", result.errors);
       throw new Error(`GraphQL Error: ${result.errors[0]?.message}`);
     }
 
@@ -168,8 +185,8 @@ async function fetchFromGraphQL(username: string): Promise<LeetCodeStats> {
         }
 
         streak = maxStreak;
-      } catch (err) {
-        console.warn("Unable to parse submissionCalendar:", err);
+      } catch {
+        // Failed to parse submission calendar
       }
     }
 
@@ -193,10 +210,11 @@ async function fetchFromGraphQL(username: string): Promise<LeetCodeStats> {
       recentProblems: [],
     };
 
-    console.log("Successfully fetched LeetCode stats from GraphQL:", leetcodeStats);
     return leetcodeStats;
   } catch (error) {
-    console.error("Error fetching from GraphQL API:", error);
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new Error('Request timeout: LeetCode GraphQL API took too long to respond');
+    }
     throw error;
   }
 }
@@ -209,7 +227,6 @@ export async function GET(request: Request) {
     const stats = await fetchLeetcodeStats(username);
     return NextResponse.json(stats);
   } catch (error) {
-    console.error("API route error:", error);
     return NextResponse.json(
       {
         error: "Failed to fetch LeetCode stats",

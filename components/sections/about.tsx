@@ -4,7 +4,7 @@ import { Reveal } from "@/components/ui/motion";
 
 export function About() {
   return (
-    <section id="about" className="py-20 sm:py-28">
+    <section id="about" className="py-20 sm:py-28 content-auto">
       <div className="section-shell">
         <div className="max-w-2xl">
           <Reveal>

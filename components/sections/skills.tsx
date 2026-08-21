@@ -2,6 +2,7 @@
 
 import { Reveal } from "@/components/ui/motion";
 import { ReactNode } from "react";
+import { useDeviceCapabilities } from "@/hooks/use-device-capabilities";
 
 // Tech Icons Component with accurate SVG paths
 function TechIcon({ name }: { name: string }): ReactNode {
@@ -273,8 +274,11 @@ const skillGroups = [
 ];
 
 export function Skills() {
+  const { isLowEnd, prefersReducedMotion } = useDeviceCapabilities();
+  const shouldAnimate = !isLowEnd && !prefersReducedMotion;
+
   return (
-    <section id="skills" className="py-20 sm:py-28">
+    <section id="skills" className="py-20 sm:py-28 content-auto-lg">
       <div className="section-shell">
         <Reveal>
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent mb-4">
@@ -310,12 +314,20 @@ export function Skills() {
                     {group.items.map((skill, skillIndex) => (
                       <div
                         key={skill.name}
-                        className="group flex items-center gap-3.5 p-3.5 rounded-lg bg-subtle/30 border border-subtle/50 hover:border-accent/40 hover:bg-subtle/60 transition-all duration-200 hover:-translate-y-0.5"
+                        className={`
+                          group flex items-center gap-3.5 p-3.5 rounded-lg bg-subtle/30 border border-subtle/50 
+                          hover:border-accent/40 hover:bg-subtle/60 transition-all duration-200
+                          ${shouldAnimate ? "hover:-translate-y-0.5" : ""}
+                        `}
                         style={{
                           animationDelay: `${groupIndex * 0.04 + skillIndex * 0.01}s`,
                         }}
                       >
-                        <div className="flex-shrink-0 grid h-9 w-9 place-items-center rounded-md bg-surface border border-subtle group-hover:border-accent/30 group-hover:scale-105 transition-all duration-200">
+                        <div className={`
+                          flex-shrink-0 grid h-9 w-9 place-items-center rounded-md bg-surface border border-subtle 
+                          group-hover:border-accent/30 transition-all duration-200
+                          ${shouldAnimate ? "group-hover:scale-105" : ""}
+                        `}>
                           <TechIcon name={skill.name} />
                         </div>
                         <div className="flex flex-col min-w-0">

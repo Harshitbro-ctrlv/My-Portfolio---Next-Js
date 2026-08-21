@@ -1,10 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowTopRightOnSquareIcon, CodeBracketIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
+import { ArrowTopRightOnSquareIcon, CodeBracketIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 import { Reveal } from "@/components/ui/motion";
+import { projects as projectsData } from "@/lib/profile";
 
 interface ProjectDetail {
+  slug: string;
   title: string;
   description: string;
   problem: string;
@@ -20,7 +23,8 @@ interface ProjectDetail {
 
 const projects: ProjectDetail[] = [
   {
-    title: "MERN Full-Stack App",
+    slug: projectsData[0].slug,
+    title: projectsData[0].title,
     description: "A production-ready full-stack application with authentication, REST APIs, and responsive UI.",
     problem: "Building a complete full-stack application from scratch that demonstrates end-to-end ownership: database design, API architecture, authentication flows, and polished frontend.",
     solution: "Designed and implemented a full MERN stack application with JWT-based authentication, protected routes, RESTful API layer, and a mobile-first responsive interface.",
@@ -30,15 +34,16 @@ const projects: ProjectDetail[] = [
       "Express middleware for request validation and error handling",
       "React Context + hooks for global state without external deps",
     ],
-    technologies: ["MongoDB", "Express.js", "React", "Node.js", "JWT"],
+    technologies: projectsData[0].technologies,
     outcome: "Complete full-stack application with user registration, login, protected dashboard, and CRUD operations. Deployed and functional.",
-    image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1600&q=80",
-    github: "https://github.com/Harshitbro-ctrlv",
-    demo: "#",
+    image: projectsData[0].image,
+    github: projectsData[0].github || "#",
+    demo: projectsData[0].demo || "#",
     featured: true,
   },
   {
-    title: "Portfolio Website",
+    slug: projectsData[1].slug,
+    title: projectsData[1].title,
     description: "Performance-focused personal brand site with cinematic scroll animation, modular architecture, and validated contact workflow.",
     problem: "Creating a portfolio that stands out technically — not just visually — with a 270-frame cinematic hero animation driven by scroll, smooth scrolling, and zero layout shift.",
     solution: "Built a Next.js 15 portfolio with canvas-based frame animation, Lenis smooth scroll, Framer Motion scroll reveals, ISR for dynamic data, and a type-safe component architecture.",
@@ -48,15 +53,16 @@ const projects: ProjectDetail[] = [
       "CSS custom properties for instant theme switching without flash",
       "Content-visibility + contain-intrinsic-size for offscreen performance",
     ],
-    technologies: ["Next.js", "TypeScript", "Framer Motion", "Tailwind CSS", "Lenis"],
+    technologies: projectsData[1].technologies,
     outcome: "Lighthouse 100/100 performance. Modular, maintainable codebase demonstrating advanced frontend engineering.",
-    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=80",
-    github: "https://github.com/Harshitbro-ctrlv",
-    demo: "#",
+    image: projectsData[1].image,
+    github: projectsData[1].github || "#",
+    demo: projectsData[1].demo || "#",
     featured: false,
   },
   {
-    title: "Generative AI Explorer",
+    slug: projectsData[2].slug,
+    title: projectsData[2].title,
     description: "A web app integrating ChatGPT and Generative AI APIs for content creation with a clean prompt interface and history.",
     problem: "Making generative AI accessible through a polished interface — prompt management, response history, copy/export, and multi-model support without overwhelming the user.",
     solution: "Built a React application with ChatGPT API integration, localStorage persistence for history, markdown rendering, and a distraction-free prompt interface.",
@@ -66,11 +72,11 @@ const projects: ProjectDetail[] = [
       "Markdown rendering with syntax highlighting for code responses",
       "Debounced input + loading states for perceived performance",
     ],
-    technologies: ["React", "JavaScript", "Generative AI", "ChatGPT API"],
+    technologies: projectsData[2].technologies,
     outcome: "Functional AI chat interface with history, export, and clean UX. Demonstrates API integration and state management patterns.",
-    image: "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?auto=format&fit=crop&w=1600&q=80",
-    github: "https://github.com/Harshitbro-ctrlv",
-    demo: "#",
+    image: projectsData[2].image,
+    github: projectsData[2].github || "#",
+    demo: projectsData[2].demo || "#",
     featured: false,
   },
 ];
@@ -126,7 +132,7 @@ function ProjectLinks({ github, demo }: { github: string; demo: string }) {
 
 export function Projects() {
   return (
-    <section id="projects" className="py-20 sm:py-28">
+    <section id="projects" className="py-20 sm:py-28 content-auto-xl">
       <div className="section-shell">
         <Reveal>
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent mb-4">
@@ -157,7 +163,7 @@ export function Projects() {
                   src={projects[0].image}
                   alt={`${projects[0].title} preview`}
                   fill
-                  className="object-cover hover-scale-subtle"
+                  className="object-cover"
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 50vw"
                   loading="eager"
                   priority
@@ -198,6 +204,13 @@ export function Projects() {
 
                 <TechTags technologies={projects[0].technologies} />
                 <ProjectLinks github={projects[0].github} demo={projects[0].demo} />
+                <Link 
+                  href={`/projects/${projects[0].slug}`}
+                  className="inline-flex items-center gap-2 text-accent hover:text-foreground transition-colors group mt-4"
+                >
+                  <span className="text-sm font-medium">View full case study</span>
+                  <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
             </div>
           </article>
@@ -245,6 +258,13 @@ export function Projects() {
 
                 <TechTags technologies={projects[1].technologies} />
                 <ProjectLinks github={projects[1].github} demo={projects[1].demo} />
+                <Link 
+                  href={`/projects/${projects[1].slug}`}
+                  className="inline-flex items-center gap-2 text-accent hover:text-foreground transition-colors group"
+                >
+                  <span className="text-sm font-medium">View full case study</span>
+                  <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
 
               {/* Visual Right */}
@@ -253,7 +273,7 @@ export function Projects() {
                   src={projects[1].image}
                   alt={`${projects[1].title} preview`}
                   fill
-                  className="object-cover hover-scale-subtle"
+                  className="object-cover"
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 50vw"
                   loading="lazy"
                 />
@@ -278,7 +298,7 @@ export function Projects() {
                   src={projects[2].image}
                   alt={`${projects[2].title} preview`}
                   fill
-                  className="object-cover hover-scale-subtle"
+                  className="object-cover"
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 33vw"
                   loading="lazy"
                 />
@@ -318,6 +338,13 @@ export function Projects() {
 
                 <TechTags technologies={projects[2].technologies} />
                 <ProjectLinks github={projects[2].github} demo={projects[2].demo} />
+                <Link 
+                  href={`/projects/${projects[2].slug}`}
+                  className="inline-flex items-center gap-2 text-accent hover:text-foreground transition-colors group"
+                >
+                  <span className="text-sm font-medium">View full case study</span>
+                  <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
             </div>
           </article>

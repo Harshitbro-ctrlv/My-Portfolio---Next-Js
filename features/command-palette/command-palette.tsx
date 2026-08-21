@@ -15,17 +15,19 @@ import {
   FileText,
   Github,
   Linkedin,
-  Terminal
+  Terminal,
+  type LucideIcon
 } from "lucide-react";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { profile } from "@/lib/profile";
+import { useTheme } from "@/components/theme-provider";
 
 interface CommandItem {
   id: string;
   category: "Navigation" | "Links" | "Actions";
   label: string;
   sublabel?: string;
-  icon: any;
+  icon: LucideIcon;
   action: () => void;
   external?: boolean;
 }
@@ -34,18 +36,9 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { theme, toggleTheme } = useTheme();
 
-  const toggleTheme = () => {
-    const isDark = document.documentElement.classList.contains("dark");
-    const nextDark = !isDark;
-    const theme = nextDark ? "dark" : "light";
-    const themeColor = nextDark ? "#090909" : "#F5F4EF";
-    document.documentElement.setAttribute("data-theme", theme);
-    document.documentElement.setAttribute("data-theme-lock", "true");
-    document.documentElement.classList.toggle("dark", nextDark);
-    document.documentElement.style.colorScheme = nextDark ? "dark" : "light";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColor);
-  };
+  const isDark = theme === "dark";
 
   const commands: CommandItem[] = useMemo(() => [
     {
@@ -147,7 +140,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
       category: "Actions",
       label: "Toggle Dark / Light Theme",
       sublabel: "Switch visual appearance",
-      icon: Moon,
+      icon: isDark ? Sun : Moon,
       action: toggleTheme,
     },
     {
@@ -160,7 +153,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         window.scrollTo({ top: 0, behavior: "smooth" });
       },
     },
-  ], []);
+  ], [toggleTheme, isDark]);
 
   const filteredCommands = useMemo(() => {
     if (!query.trim()) return commands;

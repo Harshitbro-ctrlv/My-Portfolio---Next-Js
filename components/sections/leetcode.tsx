@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
 import { leetcodeStats as defaultStats } from "@/lib/profile";
 import { Reveal } from "@/components/ui/motion";
+import { useDeviceCapabilities } from "@/hooks/use-device-capabilities";
 
 interface LeetcodeStats {
   username: string;
@@ -35,18 +36,24 @@ const focusAreas = [
 
 export function LeetCode() {
   const [leetcodeStats, setLeetcodeStats] = useState<LeetcodeStats>(defaultStats);
+  const { isLowEnd } = useDeviceCapabilities();
+  const intervalIdRef = useRef<number | null>(null);
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
-    let isMounted = true;
+    isMountedRef.current = true;
 
     async function fetchLeetcodeData() {
+      // Skip fetch if tab is hidden to save resources
+      if (document.hidden) return;
+
       try {
         const response = await fetch("/api/leetcode?username=mish123_harshit", {
           cache: "no-store"
         });
         if (response.ok) {
           const data = await response.json();
-          if (isMounted) {
+          if (isMountedRef.current) {
             setLeetcodeStats(data);
           }
         }
@@ -56,20 +63,34 @@ export function LeetCode() {
     }
 
     fetchLeetcodeData();
-    const intervalId = window.setInterval(fetchLeetcodeData, 10 * 60 * 1000);
+    const intervalMs = isLowEnd ? 30 * 60 * 1000 : 15 * 60 * 1000;
+    intervalIdRef.current = window.setInterval(fetchLeetcodeData, intervalMs);
+
+    // Pause/resume on visibility change
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        // Tab became visible, fetch immediately
+        fetchLeetcodeData();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      isMounted = false;
-      window.clearInterval(intervalId);
+      isMountedRef.current = false;
+      if (intervalIdRef.current) {
+        window.clearInterval(intervalIdRef.current);
+      }
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, []);
+  }, [isLowEnd]);
 
   const easyPct = leetcodeStats.totalEasy > 0 ? Math.round((leetcodeStats.easy / leetcodeStats.totalEasy) * 100) : 0;
   const mediumPct = leetcodeStats.totalMedium > 0 ? Math.round((leetcodeStats.medium / leetcodeStats.totalMedium) * 100) : 0;
   const hardPct = leetcodeStats.totalHard > 0 ? Math.round((leetcodeStats.hard / leetcodeStats.totalHard) * 100) : 0;
 
   return (
-    <section id="leetcode" className="py-20 sm:py-28">
+    <section id="leetcode" className="py-20 sm:py-28 content-auto-lg">
       <div className="section-shell">
         <Reveal>
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent mb-4">

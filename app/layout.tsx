@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { profile } from "@/lib/profile";
+import { profile, projects } from "@/lib/profile";
 import { absoluteUrl } from "@/lib/utils";
+import { ThemeProvider } from "@/components/theme-provider";
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
@@ -44,39 +47,71 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.name,
+    jobTitle: profile.role,
+    description: profile.headline,
+    url: absoluteUrl(),
+    email: profile.email,
+    image: absoluteUrl(profile.avatar),
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Lucknow",
+      addressRegion: "Uttar Pradesh",
+      addressCountry: "IN"
+    },
+    alumniOf: {
+      "@type": "EducationalOrganization",
+      name: "National PG College, Lucknow"
+    },
+    knowsAbout: [
+      "MongoDB",
+      "Express.js",
+      "React",
+      "Node.js",
+      "TypeScript",
+      "JavaScript",
+      "Full Stack Development",
+      "Web Development"
+    ],
+    sameAs: [
+      profile.linkedin,
+      profile.github,
+      profile.leetcode
+    ],
+    hasOccupation: {
+      "@type": "Occupation",
+      name: "MERN Stack Developer",
+      occupationLocation: {
+        "@type": "City",
+        name: "Lucknow"
+      }
+    },
+    workExample: projects.map(project => ({
+      "@type": "CreativeWork",
+      name: project.title,
+      description: project.description,
+      image: project.image,
+      url: project.github,
+      keywords: project.technologies.join(", ")
+    }))
+  };
+
   return (
-    <html lang="en" data-theme="light" data-scroll-theme="light">
+    <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Blocking script: apply theme before first paint to avoid flash */}
+        <meta name="theme-color" content="#F5F4EF" />
         <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  var html = document.documentElement;
-                  var themeColor = document.querySelector('meta[name="theme-color"]');
-                  if (isDark) {
-                    html.classList.add('dark');
-                    html.setAttribute('data-theme', 'dark');
-                    html.setAttribute('data-scroll-theme', 'dark');
-                    html.style.colorScheme = 'dark';
-                    if (themeColor) themeColor.setAttribute('content', '#09090B');
-                  } else {
-                    html.classList.remove('dark');
-                    html.setAttribute('data-theme', 'light');
-                    html.setAttribute('data-scroll-theme', 'light');
-                    html.style.colorScheme = 'light';
-                    if (themeColor) themeColor.setAttribute('content', '#F8FAFC');
-                  }
-                } catch(e) {}
-              })()
-            `
-          }}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans text-base-content antialiased`}>
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
