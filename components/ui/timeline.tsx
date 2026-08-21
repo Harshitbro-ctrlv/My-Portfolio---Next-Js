@@ -48,7 +48,7 @@ export function Timeline({ items, type }: TimelineProps) {
       <div className="space-y-10 sm:space-y-12">
         {items.map((item, index) => (
           <Reveal key={`${type}-${item.title}-${item.period}`} delay={index * 0.06}>
-            <article className="relative pl-10 sm:pl-14 lg:pl-16">
+            <article className="relative pl-[4.75rem] sm:pl-24">
               {/* Number + Node */}
               <div className="absolute left-0 top-1 sm:top-2 flex items-center gap-2">
                 <span className="font-mono text-[10px] sm:text-[11px] text-muted w-7 sm:w-8 text-right">

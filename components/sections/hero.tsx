@@ -4,8 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowTopRightOnSquareIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 
 const FRAME_COUNT = 270;
-const FRAME_LOAD_CONCURRENCY = 6;
+const FRAME_LOAD_CONCURRENCY_DESKTOP = 6;
+const FRAME_LOAD_CONCURRENCY_MOBILE = 4;
 const MAX_DEVICE_PIXEL_RATIO = 2;
+const MAX_DEVICE_PIXEL_RATIO_MOBILE = 1.5;
+const PREFETCH_RADIUS = 3;
+const SMOOTHING_FACTOR_DESKTOP = 0.35;
+const SMOOTHING_FACTOR_MOBILE = 0.22;
 
 function framePath(index: number) {
   const clampedIndex = Math.min(Math.max(index, 0), FRAME_COUNT - 1);
@@ -23,10 +28,13 @@ export function Hero() {
   const queuedFramesRef = useRef(new Set<number>());
   const frameQueueRef = useRef<number[]>([]);
   const activeLoadsRef = useRef(0);
+  const targetFrameRef = useRef(0);
+  const renderedFrameRef = useRef(0);
   const currentFrameRef = useRef(0);
   const drawnFrameRef = useRef(-1);
   const lastDrawableImageRef = useRef<HTMLImageElement | null>(null);
-  const animationFrameRef = useRef<number | null>(null);
+  const scrollRafRef = useRef<number | null>(null);
+  const smoothRafRef = useRef<number | null>(null);
   const isUnmountedRef = useRef(false);
   const [isFirstFrameReady, setIsFirstFrameReady] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -35,11 +43,11 @@ export function Hero() {
     // Check for reduced motion preference
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     setPrefersReducedMotion(mediaQuery.matches);
-    
+
     const handleChange = (e: MediaQueryListEvent) => {
       setPrefersReducedMotion(e.matches);
     };
-    
+
     mediaQuery.addEventListener("change", handleChange);
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
@@ -49,17 +57,36 @@ export function Hero() {
     const canvas = canvasRef.current;
     if (!section || !canvas) return;
 
-    const context = canvas.getContext("2d");
+    const context = canvas.getContext("2d", { alpha: false });
     if (!context) return;
 
     isUnmountedRef.current = false;
+
+    // Detect mobile / low-power devices once — they get a lighter render path.
+    const isMobile = window.matchMedia("(max-width: 768px)").matches;
+    const dprCap = isMobile ? MAX_DEVICE_PIXEL_RATIO_MOBILE : MAX_DEVICE_PIXEL_RATIO;
+    const loadConcurrency = isMobile
+      ? FRAME_LOAD_CONCURRENCY_MOBILE
+      : FRAME_LOAD_CONCURRENCY_DESKTOP;
+    const smoothing = isMobile ? SMOOTHING_FACTOR_MOBILE : SMOOTHING_FACTOR_DESKTOP;
+
+    // Cached layout measurements — the scroll handler must never touch layout.
+    let cachedScrollableDistance = 1;
+    let cachedSectionTop = 0;
+
+    const measure = () => {
+      const rect = section.getBoundingClientRect();
+      cachedSectionTop = rect.top + window.scrollY;
+      const stickyViewportHeight = canvas.getBoundingClientRect().height;
+      cachedScrollableDistance = Math.max(1, section.offsetHeight - stickyViewportHeight);
+    };
 
     // If user prefers reduced motion, only load and show the first frame
     if (prefersReducedMotion) {
       const drawStaticFrame = () => {
         const image = imagesRef.current[0];
         if (!image || !image.complete || image.naturalWidth === 0) return;
-        
+
         const canvasWidth = canvas.width;
         const canvasHeight = canvas.height;
         const imageRatio = image.naturalWidth / image.naturalHeight;
@@ -79,14 +106,12 @@ export function Hero() {
         }
 
         context.clearRect(0, 0, canvasWidth, canvasHeight);
-        context.imageSmoothingEnabled = true;
-        context.imageSmoothingQuality = "high";
         context.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
       };
 
       const resizeCanvas = () => {
         const bounds = canvas.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, MAX_DEVICE_PIXEL_RATIO);
+        const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
         const width = Math.max(1, Math.round(bounds.width * dpr));
         const height = Math.max(1, Math.round(bounds.height * dpr));
 
@@ -100,18 +125,18 @@ export function Hero() {
 
       const loadFirstFrame = () => {
         if (imagesRef.current[0]) return;
-        
+
         const image = new Image();
         image.decoding = "async";
         imagesRef.current[0] = image;
-        
+
         image.onload = () => {
           if (!isUnmountedRef.current) {
             setIsFirstFrameReady(true);
             resizeCanvas();
           }
         };
-        
+
         image.src = framePath(0);
       };
 
@@ -154,7 +179,7 @@ export function Hero() {
 
       context.clearRect(0, 0, canvasWidth, canvasHeight);
       context.imageSmoothingEnabled = true;
-      context.imageSmoothingQuality = "high";
+      context.imageSmoothingQuality = isMobile ? "medium" : "high";
       context.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
 
       lastDrawableImageRef.current = image;
@@ -163,7 +188,7 @@ export function Hero() {
 
     const resizeCanvas = () => {
       const bounds = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DEVICE_PIXEL_RATIO);
+      const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       const width = Math.max(1, Math.round(bounds.width * dpr));
       const height = Math.max(1, Math.round(bounds.height * dpr));
 
@@ -172,30 +197,67 @@ export function Hero() {
         canvas.height = height;
       }
 
-      drawFrame(currentFrameRef.current, true);
+      measure();
+      drawFrame(Math.round(renderedFrameRef.current), true);
     };
 
+    // Smooth interpolation loop: eases the rendered frame toward the scroll
+    // target instead of snapping. Self-terminates when it catches up, so no
+    // idle CPU burn between scrolls.
+    const smoothLoop = () => {
+      smoothRafRef.current = null;
+      if (isUnmountedRef.current) return;
+
+      const target = targetFrameRef.current;
+      const rendered = renderedFrameRef.current;
+      const diff = target - rendered;
+
+      if (Math.abs(diff) < 0.02) {
+        renderedFrameRef.current = target;
+        drawFrame(target);
+        return;
+      }
+
+      renderedFrameRef.current = rendered + diff * smoothing;
+      const frameToDraw = Math.round(renderedFrameRef.current);
+      currentFrameRef.current = frameToDraw;
+      drawFrame(frameToDraw);
+
+      // Keep the frames we are easing toward hot in the load queue.
+      for (let offset = -PREFETCH_RADIUS; offset <= PREFETCH_RADIUS; offset += 1) {
+        enqueueFrame(clamp(frameToDraw + offset, 0, FRAME_COUNT - 1));
+      }
+
+      smoothRafRef.current = requestAnimationFrame(smoothLoop);
+    };
+
+    const ensureSmoothLoop = () => {
+      if (smoothRafRef.current === null && !isUnmountedRef.current) {
+        smoothRafRef.current = requestAnimationFrame(smoothLoop);
+      }
+    };
+
+    // Scroll handler: pure math on cached values — zero layout reads.
     const updateFromScroll = () => {
-      animationFrameRef.current = null;
+      scrollRafRef.current = null;
+      if (isUnmountedRef.current) return;
 
-      const sectionRect = section.getBoundingClientRect();
-      const stickyViewportHeight = canvas.getBoundingClientRect().height;
-      const scrollableDistance = section.offsetHeight - stickyViewportHeight;
-      const currentScroll = -sectionRect.top;
-      const progress = scrollableDistance > 0
-        ? clamp(currentScroll / scrollableDistance, 0, 1)
-        : 0;
-      const frameIndex = clamp(Math.round(progress * (FRAME_COUNT - 1)), 0, FRAME_COUNT - 1);
+      const currentScroll = window.scrollY - cachedSectionTop;
+      const progress = clamp(currentScroll / cachedScrollableDistance, 0, 1);
 
-      currentFrameRef.current = frameIndex;
       section.style.setProperty("--hero-progress", String(progress));
-      enqueueFrame(frameIndex, true);
-      drawFrame(frameIndex);
+      targetFrameRef.current = clamp(
+        Math.round(progress * (FRAME_COUNT - 1)),
+        0,
+        FRAME_COUNT - 1
+      );
+
+      ensureSmoothLoop();
     };
 
     const scheduleUpdate = () => {
-      if (animationFrameRef.current === null) {
-        animationFrameRef.current = requestAnimationFrame(updateFromScroll);
+      if (scrollRafRef.current === null) {
+        scrollRafRef.current = requestAnimationFrame(updateFromScroll);
       }
     };
 
@@ -209,7 +271,8 @@ export function Hero() {
       image.onload = () => {
         if (!isUnmountedRef.current) {
           if (index === 0) setIsFirstFrameReady(true);
-          if (index === currentFrameRef.current) scheduleUpdate();
+          if (index === Math.round(renderedFrameRef.current)) drawFrame(index);
+          if (index === targetFrameRef.current) ensureSmoothLoop();
         }
         activeLoadsRef.current -= 1;
         processFrameQueue();
@@ -226,7 +289,7 @@ export function Hero() {
 
     function processFrameQueue() {
       while (
-        activeLoadsRef.current < FRAME_LOAD_CONCURRENCY &&
+        activeLoadsRef.current < loadConcurrency &&
         frameQueueRef.current.length > 0 &&
         !isUnmountedRef.current
       ) {
@@ -241,6 +304,7 @@ export function Hero() {
     }
 
     function enqueueFrame(index: number, prioritize = false) {
+      if (index < 0 || index >= FRAME_COUNT) return;
       if (imagesRef.current[index]) return;
 
       if (queuedFramesRef.current.has(index)) {
@@ -264,13 +328,19 @@ export function Hero() {
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", resizeCanvas, { passive: true });
     resizeCanvas();
+    measure();
     scheduleUpdate();
+
+    // Recompute cached layout once fonts/images settle.
+    const measureDelayed = setTimeout(measure, 500);
 
     return () => {
       isUnmountedRef.current = true;
+      clearTimeout(measureDelayed);
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", resizeCanvas);
-      if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
+      if (scrollRafRef.current !== null) cancelAnimationFrame(scrollRafRef.current);
+      if (smoothRafRef.current !== null) cancelAnimationFrame(smoothRafRef.current);
     };
   }, [prefersReducedMotion]);
 

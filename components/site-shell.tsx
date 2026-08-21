@@ -4,6 +4,7 @@ import { useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { CommandPalette } from "@/features/command-palette/command-palette";
 import { Navbar } from "@/components/navbar";
+import { ScrollToTopButton } from "@/components/scroll-to-top";
 import { useDeviceCapabilities } from "@/hooks/use-device-capabilities";
 import { ScrollManagerProvider, useScrollProgress } from "@/components/scroll-manager";
 import { LenisProvider } from "@/components/lenis-context";
@@ -109,6 +110,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           open={paletteOpen}
           onOpenChange={setPaletteOpen}
         />
+
+        <ScrollToTopButton />
       </ScrollManagerProvider>
     </LenisProvider>
   );
