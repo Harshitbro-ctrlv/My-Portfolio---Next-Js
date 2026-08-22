@@ -1,17 +1,18 @@
 # Harshit Mishra — Portfolio
 
-A modern, responsive developer portfolio built with Next.js, TypeScript, and Tailwind CSS. It showcases my skills, experience, projects, certifications, and live LeetCode statistics.
+A modern, responsive developer portfolio built with Next.js, TypeScript, and Tailwind CSS. It showcases my selected work, toolkit, experience, education, certifications, and live LeetCode statistics.
 
 🌐 **Live Demo:** [harshit-mishra-delta.vercel.app](https://harshit-mishra-delta.vercel.app)
 
 ## Features
 
+- Scroll-driven 270-frame canvas animation in the hero
 - Responsive, mobile-friendly design
-- Dark and light themes
-- Smooth scrolling and animations
+- Dark and light themes with system preference detection
+- Smooth scrolling and reveal animations
 - Interactive command palette using `Ctrl/⌘ + K`
 - Live LeetCode statistics
-- Projects, skills, education, and experience sections
+- Case-study pages for each featured project
 - Validated contact form with email delivery
 - SEO metadata, sitemap, and robots configuration
 - Accessibility and reduced-motion support
@@ -21,11 +22,11 @@ A modern, responsive developer portfolio built with Next.js, TypeScript, and Tai
 - **Framework:** Next.js 15
 - **Language:** TypeScript
 - **Frontend:** React 19
-- **Styling:** Tailwind CSS and DaisyUI
+- **Styling:** Tailwind CSS
 - **Animations:** Framer Motion and Lenis
 - **Validation:** Zod
 - **Email:** Nodemailer
-- **Icons:** Heroicons and Lucide React
+- **Icons:** Lucide React
 - **Deployment:** Vercel
 
 ## Getting Started
@@ -92,21 +93,26 @@ npm run format     # Format files with Prettier
 
 ## Customization
 
-Most portfolio content is stored in:
+Portfolio data lives in:
 
 ```text
-lib/profile.ts
+lib/profile.ts      # Personal details, projects, experience, education, certifications
+lib/site-content.ts # Section copy, case studies, toolkit, and navigation index
 ```
 
-Update this file to change your:
+Update these to change your:
 
 - Personal information
-- Skills
-- Projects
+- Featured projects and case studies
+- Toolkit
 - Experience and education
 - Certifications
 - Social links
 - LeetCode username
+
+The hero frame sequence lives in `public/hero_Images/` (270 JPGs, `ezgif-frame-001.jpg`
+through `ezgif-frame-270.jpg`). Replace these files to swap the animation — the frame
+count is read from `lib/hero-frames.ts`.
 
 Replace these files to use your own photo and resume:
 

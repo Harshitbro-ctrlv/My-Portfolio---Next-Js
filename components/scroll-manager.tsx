@@ -1,147 +1,113 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from "react";
 import { useLenis } from "@/components/lenis-context";
 
-interface ScrollState {
+export interface ScrollState {
   scrollY: number;
   scrollProgress: number;
   scrollDirection: "up" | "down" | null;
   isScrolling: boolean;
 }
 
-interface ScrollManagerContextValue extends ScrollState {
+interface ScrollManagerContextValue {
+  getState: () => ScrollState;
   subscribe: (callback: (state: ScrollState) => void) => () => void;
 }
 
 const ScrollManagerContext = createContext<ScrollManagerContextValue | null>(null);
 
+const INITIAL: ScrollState = {
+  scrollY: 0,
+  scrollProgress: 0,
+  scrollDirection: null,
+  isScrolling: false,
+};
+
+/**
+ * One scroll listener for the whole page, fanned out through subscriptions.
+ *
+ * The context value is deliberately stable: if the provider held scroll state
+ * in React state, every frame of a scroll would re-render the entire tree
+ * underneath it — including the hero canvas host.
+ */
 export function ScrollManagerProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<ScrollState>({
-    scrollY: 0,
-    scrollProgress: 0,
-    scrollDirection: null,
-    isScrolling: false,
-  });
-
-  const callbacksRef = useRef<Set<(state: ScrollState) => void>>(new Set());
-  const lastScrollYRef = useRef(0);
-  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stateRef = useRef<ScrollState>(INITIAL);
+  const callbacksRef = useRef(new Set<(state: ScrollState) => void>());
   const rafRef = useRef<number | null>(null);
-  const isInitializedRef = useRef(false);
-  const pendingStateRef = useRef<ScrollState | null>(null);
-  const scheduledRef = useRef(false);
-  const stateRef = useRef(state);
-  const scheduleStateUpdateRef = useRef<(newState: ScrollState) => void>(() => {});
-
-  // Keep refs in sync
-  stateRef.current = state;
+  const idleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const lenis = useLenis();
 
-  const notifyCallbacks = (newState: ScrollState) => {
-    callbacksRef.current.forEach((callback) => callback(newState));
-  };
+  const getState = useCallback(() => stateRef.current, []);
 
-  const subscribe = (callback: (state: ScrollState) => void) => {
+  const subscribe = useCallback((callback: (state: ScrollState) => void) => {
     callbacksRef.current.add(callback);
-    callback(state);
+    callback(stateRef.current);
     return () => {
       callbacksRef.current.delete(callback);
     };
-  };
-
-  const flushPendingState = () => {
-    if (pendingStateRef.current) {
-      const newState = pendingStateRef.current;
-      pendingStateRef.current = null;
-      scheduledRef.current = false;
-      setState(newState);
-      notifyCallbacks(newState);
-    }
-  };
-
-  const scheduleStateUpdate = (newState: ScrollState) => {
-    pendingStateRef.current = newState;
-    if (!scheduledRef.current) {
-      scheduledRef.current = true;
-      rafRef.current = requestAnimationFrame(flushPendingState);
-    }
-  };
-
-  // Update ref after function is defined
-  scheduleStateUpdateRef.current = scheduleStateUpdate;
+  }, []);
 
   useEffect(() => {
-    if (isInitializedRef.current) return;
-    isInitializedRef.current = true;
+    const publish = (next: ScrollState) => {
+      stateRef.current = next;
+      callbacksRef.current.forEach((callback) => callback(next));
+    };
 
-    const updateScrollState = () => {
-      let scrollY = 0;
-      let maxScroll = 0;
+    const read = () => {
+      rafRef.current = null;
 
-      if (lenis?.lenis) {
-        scrollY = lenis.lenis.scroll;
-        maxScroll = lenis.lenis.limit;
-      } else {
-        scrollY = window.scrollY;
-        maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      }
+      const scrollY = lenis ? lenis.scroll : window.scrollY;
+      const maxScroll = lenis
+        ? lenis.limit
+        : document.documentElement.scrollHeight - window.innerHeight;
 
+      const previous = stateRef.current.scrollY;
       const scrollProgress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0;
-      const scrollDirection = scrollY > lastScrollYRef.current ? "down" : scrollY < lastScrollYRef.current ? "up" : null;
 
-      lastScrollYRef.current = scrollY;
-
-      const newState: ScrollState = {
+      publish({
         scrollY,
         scrollProgress,
-        scrollDirection,
+        scrollDirection: scrollY > previous ? "down" : scrollY < previous ? "up" : stateRef.current.scrollDirection,
         isScrolling: true,
-      };
+      });
+    };
 
-      scheduleStateUpdateRef.current(newState);
-
-      if (scrollTimeoutRef.current) {
-        clearTimeout(scrollTimeoutRef.current);
+    const onScroll = () => {
+      if (rafRef.current === null) {
+        rafRef.current = requestAnimationFrame(read);
       }
-      scrollTimeoutRef.current = setTimeout(() => {
-        const endState: ScrollState = {
-          ...stateRef.current,
-          isScrolling: false,
-        };
-        scheduleStateUpdateRef.current(endState);
+
+      if (idleTimeoutRef.current) clearTimeout(idleTimeoutRef.current);
+      idleTimeoutRef.current = setTimeout(() => {
+        publish({ ...stateRef.current, isScrolling: false });
       }, 150);
     };
 
-    if (lenis?.lenis) {
-      lenis.lenis.on("scroll", updateScrollState);
-    } else {
-      window.addEventListener("scroll", updateScrollState, { passive: true });
-    }
+    if (lenis) lenis.on("scroll", onScroll);
+    else window.addEventListener("scroll", onScroll, { passive: true });
 
-    updateScrollState();
+    window.addEventListener("resize", onScroll, { passive: true });
+    read();
 
     return () => {
-      if (lenis?.lenis) {
-        lenis.lenis.off("scroll", updateScrollState);
-      } else {
-        window.removeEventListener("scroll", updateScrollState);
-      }
-      if (scrollTimeoutRef.current) {
-        clearTimeout(scrollTimeoutRef.current);
-      }
-      if (rafRef.current) {
+      if (lenis) lenis.off("scroll", onScroll);
+      else window.removeEventListener("scroll", onScroll);
+
+      window.removeEventListener("resize", onScroll);
+
+      if (idleTimeoutRef.current) clearTimeout(idleTimeoutRef.current);
+      if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
       }
     };
   }, [lenis]);
 
-  return (
-    <ScrollManagerContext.Provider value={{ ...state, subscribe }}>
-      {children}
-    </ScrollManagerContext.Provider>
-  );
+  const value = useMemo(() => ({ getState, subscribe }), [getState, subscribe]);
+
+  return <ScrollManagerContext.Provider value={value}>{children}</ScrollManagerContext.Provider>;
 }
 
 export function useScroll() {
@@ -152,35 +118,35 @@ export function useScroll() {
   return context;
 }
 
-export function useScrollProgress() {
-  const { scrollProgress, subscribe } = useScroll();
-  const [progress, setProgress] = useState(scrollProgress);
+/** Subscribe to one slice of scroll state, re-rendering only this component. */
+function useScrollSlice<T>(select: (state: ScrollState) => T): T {
+  const { getState, subscribe } = useScroll();
+  const [value, setValue] = useState<T>(() => select(getState()));
 
   useEffect(() => {
-    return subscribe((state) => setProgress(state.scrollProgress));
+    return subscribe((state) => {
+      const next = select(state);
+      setValue((previous) => (Object.is(previous, next) ? previous : next));
+    });
+    // `select` is expected to be a stable module-level function.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subscribe]);
 
-  return progress;
+  return value;
+}
+
+const selectProgress = (state: ScrollState) => state.scrollProgress;
+const selectY = (state: ScrollState) => state.scrollY;
+const selectDirection = (state: ScrollState) => state.scrollDirection;
+
+export function useScrollProgress() {
+  return useScrollSlice(selectProgress);
 }
 
 export function useScrollY() {
-  const { scrollY, subscribe } = useScroll();
-  const [y, setY] = useState(scrollY);
-
-  useEffect(() => {
-    return subscribe((state) => setY(state.scrollY));
-  }, [subscribe]);
-
-  return y;
+  return useScrollSlice(selectY);
 }
 
 export function useScrollDirection() {
-  const { scrollDirection, subscribe } = useScroll();
-  const [direction, setDirection] = useState<"up" | "down" | null>(scrollDirection);
-
-  useEffect(() => {
-    return subscribe((state) => setDirection(state.scrollDirection));
-  }, [subscribe]);
-
-  return direction;
+  return useScrollSlice(selectDirection);
 }

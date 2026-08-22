@@ -12,74 +12,74 @@ interface ThemeContextType {
   mounted: boolean;
 }
 
-const defaultContext: ThemeContextType = {
-  theme: "light",
+const ThemeContext = createContext<ThemeContextType>({
+  theme: "dark",
   setTheme: () => {},
   toggleTheme: () => {},
-  resolvedTheme: "light",
+  resolvedTheme: "dark",
   mounted: false,
+});
+
+const THEME_COLOR: Record<Theme, string> = {
+  dark: "#0A0A0B",
+  light: "#F2F0EA",
 };
 
-const ThemeContext = createContext<ThemeContextType>(defaultContext);
+function applyTheme(theme: Theme) {
+  const root = document.documentElement;
+  root.classList.toggle("dark", theme === "dark");
+  root.setAttribute("data-theme", theme);
+  root.style.colorScheme = theme;
+
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", THEME_COLOR[theme]);
+}
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("light");
-  const [resolvedTheme, setResolvedTheme] = useState<Theme>("light");
+  // The blocking script in app/layout.tsx has already painted the correct
+  // theme; this only syncs React state with what the DOM already shows.
+  const [theme, setThemeState] = useState<Theme>("dark");
   const [mounted, setMounted] = useState(false);
 
-  const applyTheme = useCallback((newTheme: Theme, lock = true) => {
-    if (typeof document === "undefined") return;
-    const root = document.documentElement;
-    root.classList.toggle("dark", newTheme === "dark");
-    root.setAttribute("data-theme", newTheme);
-    root.setAttribute("data-scroll-theme", newTheme);
-    if (lock) root.setAttribute("data-theme-lock", "true");
-    root.style.colorScheme = newTheme;
-    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-    if (metaThemeColor) {
-      metaThemeColor.setAttribute("content", newTheme === "dark" ? "#090909" : "#F5F4EF");
-    }
+  useEffect(() => {
+    const stored = localStorage.getItem("theme") as Theme | null;
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const initial: Theme = stored ?? (prefersDark ? "dark" : "light");
+
+    setThemeState(initial);
+    setMounted(true);
+    applyTheme(initial);
   }, []);
 
+  // Follow the OS only while the visitor has not made a manual choice.
   useEffect(() => {
-    setMounted(true);
-    const savedTheme = localStorage.getItem("theme") as Theme | null;
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initialTheme = savedTheme ?? (prefersDark ? "dark" : "light");
-    setThemeState(initialTheme);
-    setResolvedTheme(initialTheme);
-    applyTheme(initialTheme, false);
-  }, [applyTheme]);
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
 
-  useEffect(() => {
-    if (!mounted) return;
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = (e: MediaQueryListEvent) => {
-      const savedTheme = localStorage.getItem("theme");
-      if (!savedTheme) {
-        const newTheme = e.matches ? "dark" : "light";
-        setResolvedTheme(newTheme);
-        applyTheme(newTheme, false);
-      }
+    const onChange = (event: MediaQueryListEvent) => {
+      if (localStorage.getItem("theme")) return;
+      const next: Theme = event.matches ? "dark" : "light";
+      setThemeState(next);
+      applyTheme(next);
     };
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, [mounted, applyTheme]);
 
-  const setTheme = useCallback((newTheme: Theme) => {
-    setThemeState(newTheme);
-    setResolvedTheme(newTheme);
-    localStorage.setItem("theme", newTheme);
-    applyTheme(newTheme, true);
-  }, [applyTheme]);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  const setTheme = useCallback((next: Theme) => {
+    setThemeState(next);
+    localStorage.setItem("theme", next);
+    applyTheme(next);
+  }, []);
 
   const toggleTheme = useCallback(() => {
-    const newTheme = theme === "dark" ? "light" : "dark";
-    setTheme(newTheme);
+    setTheme(theme === "dark" ? "light" : "dark");
   }, [theme, setTheme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, resolvedTheme, mounted }}>
+    <ThemeContext.Provider
+      value={{ theme, setTheme, toggleTheme, resolvedTheme: theme, mounted }}
+    >
       {children}
     </ThemeContext.Provider>
   );

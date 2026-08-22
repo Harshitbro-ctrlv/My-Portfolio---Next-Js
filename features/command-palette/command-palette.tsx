@@ -1,168 +1,127 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { 
-  Briefcase, 
-  Code2, 
-  GraduationCap, 
-  Mail, 
-  Search, 
-  User, 
-  ExternalLink, 
-  Sun, 
-  Moon, 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
   ArrowUp,
+  ExternalLink,
   FileText,
   Github,
   Linkedin,
+  Moon,
+  Search,
+  Sun,
   Terminal,
-  type LucideIcon
+  type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { profile } from "@/lib/profile";
+import { sections } from "@/lib/site-content";
 import { useTheme } from "@/components/theme-provider";
+import { useScrollTo } from "@/hooks/use-scroll-to";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
+import { cn } from "@/lib/utils";
 
-interface CommandItem {
+interface Command {
   id: string;
-  category: "Navigation" | "Links" | "Actions";
+  category: "Navigate" | "Links" | "Actions";
   label: string;
   sublabel?: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   action: () => void;
   external?: boolean;
 }
 
-export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function CommandPalette({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
+  const scrollTo = useScrollTo();
+  const reduced = useReducedMotion();
 
   const isDark = theme === "dark";
 
-  const commands: CommandItem[] = useMemo(() => [
-    {
-      id: "about",
-      category: "Navigation",
-      label: "About Me",
-      sublabel: "Background, philosophy & current focus",
-      icon: User,
-      action: () => {
-        document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
+  const commands: Command[] = useMemo(
+    () => [
+      ...sections.map((section) => ({
+        id: section.id,
+        category: "Navigate" as const,
+        label: section.label,
+        sublabel: `${section.index} — #${section.id}`,
+        action: () => scrollTo(section.id),
+      })),
+      {
+        id: "github",
+        category: "Links",
+        label: "GitHub",
+        sublabel: "github.com/Harshitbro-ctrlv",
+        icon: Github,
+        external: true,
+        action: () => window.open(profile.github, "_blank", "noopener,noreferrer"),
       },
-    },
-    {
-      id: "projects",
-      category: "Navigation",
-      label: "Work & Projects",
-      sublabel: "Selected full-stack web applications",
-      icon: Code2,
-      action: () => {
-        document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+      {
+        id: "linkedin",
+        category: "Links",
+        label: "LinkedIn",
+        sublabel: "Connect",
+        icon: Linkedin,
+        external: true,
+        action: () => window.open(profile.linkedin, "_blank", "noopener,noreferrer"),
       },
-    },
-    {
-      id: "experience",
-      category: "Navigation",
-      label: "Experience & Education",
-      sublabel: "Internships, degrees and certifications",
-      icon: Briefcase,
-      action: () => {
-        document.getElementById("experience")?.scrollIntoView({ behavior: "smooth" });
+      {
+        id: "leetcode",
+        category: "Links",
+        label: "LeetCode",
+        sublabel: "leetcode.com/u/mish123_harshit",
+        icon: Terminal,
+        external: true,
+        action: () => window.open(profile.leetcode, "_blank", "noopener,noreferrer"),
       },
-    },
-    {
-      id: "skills",
-      category: "Navigation",
-      label: "Skills & Toolkit",
-      sublabel: "MERN stack, TypeScript, AI tools",
-      icon: GraduationCap,
-      action: () => {
-        document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" });
+      {
+        id: "resume",
+        category: "Links",
+        label: "Résumé",
+        sublabel: "PDF",
+        icon: FileText,
+        external: true,
+        action: () => window.open(profile.resume, "_blank", "noopener,noreferrer"),
       },
-    },
-    {
-      id: "contact",
-      category: "Navigation",
-      label: "Contact Me",
-      sublabel: "Send a message or get in touch",
-      icon: Mail,
-      action: () => {
-        document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+      {
+        id: "theme",
+        category: "Actions",
+        label: isDark ? "Switch to light" : "Switch to dark",
+        sublabel: "Theme",
+        icon: isDark ? Sun : Moon,
+        action: toggleTheme,
       },
-    },
-    {
-      id: "github",
-      category: "Links",
-      label: "GitHub Profile",
-      sublabel: "github.com/Harshitbro-ctrlv",
-      icon: Github,
-      external: true,
-      action: () => {
-        window.open(profile.github, "_blank");
+      {
+        id: "top",
+        category: "Actions",
+        label: "Back to top",
+        sublabel: "Hero",
+        icon: ArrowUp,
+        action: () => scrollTo("top"),
       },
-    },
-    {
-      id: "linkedin",
-      category: "Links",
-      label: "LinkedIn Profile",
-      sublabel: "Connect on LinkedIn",
-      icon: Linkedin,
-      external: true,
-      action: () => {
-        window.open(profile.linkedin, "_blank");
-      },
-    },
-    {
-      id: "resume",
-      category: "Links",
-      label: "View Resume",
-      sublabel: "Download / preview PDF",
-      icon: FileText,
-      external: true,
-      action: () => {
-        window.open(profile.resume, "_blank");
-      },
-    },
-    {
-      id: "leetcode",
-      category: "Links",
-      label: "LeetCode Stats",
-      sublabel: "leetcode.com/u/mish123_harshit",
-      icon: Terminal,
-      external: true,
-      action: () => {
-        window.open(profile.leetcode, "_blank");
-      },
-    },
-    {
-      id: "theme",
-      category: "Actions",
-      label: "Toggle Dark / Light Theme",
-      sublabel: "Switch visual appearance",
-      icon: isDark ? Sun : Moon,
-      action: toggleTheme,
-    },
-    {
-      id: "top",
-      category: "Actions",
-      label: "Scroll to Top",
-      sublabel: "Return to hero screen",
-      icon: ArrowUp,
-      action: () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      },
-    },
-  ], [toggleTheme, isDark]);
+    ],
+    [isDark, scrollTo, toggleTheme]
+  );
 
-  const filteredCommands = useMemo(() => {
+  const filtered = useMemo(() => {
     if (!query.trim()) return commands;
     const q = query.toLowerCase();
     return commands.filter(
-      (c) =>
-        c.label.toLowerCase().includes(q) ||
-        c.sublabel?.toLowerCase().includes(q) ||
-        c.category.toLowerCase().includes(q)
+      (command) =>
+        command.label.toLowerCase().includes(q) ||
+        command.sublabel?.toLowerCase().includes(q) ||
+        command.category.toLowerCase().includes(q)
     );
   }, [commands, query]);
 
@@ -171,51 +130,71 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   }, [query]);
 
   useEffect(() => {
-    if (open) {
-      setQuery("");
-      setSelectedIndex(0);
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 50);
-    }
+    if (!open) return;
+    setQuery("");
+    setSelectedIndex(0);
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 40);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+
+  // Freeze the page behind the dialog.
+  useScrollLock(open);
+  useFocusTrap(dialogRef, open);
+
+  /* Anything that scrolls has to wait for the dialog to close, because the page
+     is locked while it is up and the browser would drop the scroll. Links are
+     the exception: `window.open` outside the original click would be treated as
+     an unsolicited popup, so those fire immediately. */
+  const pendingRef = useRef<(() => void) | null>(null);
+
+  const run = useCallback(
+    (command: Command) => {
+      if (command.external) command.action();
+      else pendingRef.current = command.action;
+      onOpenChange(false);
+    },
+    [onOpenChange]
+  );
+
+  useEffect(() => {
+    if (open) return;
+
+    const pending = pendingRef.current;
+    if (!pending) return;
+
+    pendingRef.current = null;
+    pending();
   }, [open]);
 
   useEffect(() => {
     if (!open) return;
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
         onOpenChange(false);
-      } else if (e.key === "ArrowDown") {
-        e.preventDefault();
-        setSelectedIndex((prev) =>
-          prev < filteredCommands.length - 1 ? prev + 1 : 0
-        );
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        setSelectedIndex((prev) =>
-          prev > 0 ? prev - 1 : filteredCommands.length - 1
-        );
-      } else if (e.key === "Enter" && filteredCommands.length > 0) {
-        e.preventDefault();
-        const selected = filteredCommands[selectedIndex];
-        if (selected) {
-          selected.action();
-          onOpenChange(false);
-        }
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setSelectedIndex((previous) => (previous < filtered.length - 1 ? previous + 1 : 0));
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setSelectedIndex((previous) => (previous > 0 ? previous - 1 : filtered.length - 1));
+      } else if (event.key === "Enter" && filtered.length > 0) {
+        event.preventDefault();
+        const selected = filtered[selectedIndex];
+        if (selected) run(selected);
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, filteredCommands, selectedIndex, onOpenChange]);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, filtered, selectedIndex, onOpenChange, run]);
 
   return (
     <AnimatePresence>
       {open ? (
         <motion.div
-          className="fixed inset-0 z-[100] flex items-start justify-center p-4 pt-16 sm:pt-24 bg-black/75 backdrop-blur-md"
+          className="fixed inset-0 z-modal flex items-start justify-center bg-bg-deep/80 p-4 pt-20 backdrop-blur-sm sm:pt-28"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -223,122 +202,95 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           onClick={() => onOpenChange(false)}
         >
           <motion.div
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-subtle bg-surface text-foreground shadow-2xl ring-1 ring-black/10 dark:ring-white/10"
-            initial={{ opacity: 0, y: -16, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            onClick={(e) => e.stopPropagation()}
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Command palette"
+            className="w-full max-w-lg border border-line bg-surface shadow-ambient"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: reduced ? 0.12 : 0.22, ease: [0.16, 1, 0.3, 1] }}
+            onClick={(event) => event.stopPropagation()}
           >
-            {/* Search Input Bar */}
-            <div className="flex items-center gap-3 border-b border-subtle px-4 py-3.5">
-              <Search className="h-5 w-5 text-accent flex-shrink-0" />
+            <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+              <Search aria-hidden size={15} className="shrink-0 text-accent" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Type a command or search..."
-                className="w-full bg-transparent text-base font-medium text-foreground placeholder:text-muted focus:outline-none"
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Jump to a section, open a link…"
+                aria-label="Search commands"
+                className="w-full bg-transparent text-sm text-fg placeholder:text-faint focus:outline-none"
               />
-              {query && (
+              {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="rounded px-1.5 py-0.5 text-xs text-muted hover:text-foreground font-mono"
+                  className="meta-sm shrink-0 text-faint transition-colors hover:text-fg"
                 >
                   Clear
                 </button>
-              )}
+              ) : null}
             </div>
 
-            {/* Results List */}
-            <div className="max-h-80 overflow-y-auto p-2 space-y-1">
-              {filteredCommands.length > 0 ? (
-                filteredCommands.map((item, index) => {
-                  const Icon = item.icon;
-                  const isSelected = index === selectedIndex;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        item.action();
-                        onOpenChange(false);
-                      }}
-                      onMouseEnter={() => setSelectedIndex(index)}
-                      className={`flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition-all ${
-                        isSelected
-                          ? "bg-accent/15 text-foreground ring-1 ring-accent/30"
-                          : "text-muted hover:bg-subtle hover:text-foreground"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div
-                          className={`grid h-8 w-8 place-items-center rounded-lg border transition-colors ${
-                            isSelected
-                              ? "bg-accent/20 border-accent/40 text-accent"
-                              : "bg-subtle border-subtle text-muted"
-                          }`}
-                        >
-                          <Icon size={16} />
-                        </div>
-                        <div className="truncate">
-                          <p className="text-sm font-medium text-foreground truncate">
-                            {item.label}
-                          </p>
-                          {item.sublabel && (
-                            <p className="text-[11px] text-muted truncate font-mono">
-                              {item.sublabel}
-                            </p>
+            <div className="max-h-[22rem] overflow-y-auto">
+              {filtered.length > 0 ? (
+                <ul>
+                  {filtered.map((command, index) => {
+                    const Icon = command.icon;
+                    const isSelected = index === selectedIndex;
+                    return (
+                      <li key={command.id}>
+                        <button
+                          type="button"
+                          onClick={() => run(command)}
+                          onMouseEnter={() => setSelectedIndex(index)}
+                          className={cn(
+                            "flex w-full items-center gap-3 border-b border-line-soft px-4 py-2.5 text-left transition-colors",
+                            isSelected ? "bg-accent-soft" : "bg-transparent"
                           )}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        {item.external && (
-                          <ExternalLink size={14} className="text-muted" />
-                        )}
-                        <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-subtle text-muted">
-                          {item.category}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })
+                        >
+                          <span
+                            className={cn(
+                              "grid w-4 shrink-0 place-items-center",
+                              isSelected ? "text-accent" : "text-faint"
+                            )}
+                          >
+                            {Icon ? <Icon aria-hidden size={14} /> : <span className="meta-sm">/</span>}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate">
+                            <span className="block truncate text-sm text-fg">{command.label}</span>
+                            {command.sublabel ? (
+                              <span className="meta-sm block truncate text-faint">
+                                {command.sublabel}
+                              </span>
+                            ) : null}
+                          </span>
+                          {command.external ? (
+                            <ExternalLink aria-hidden size={12} className="shrink-0 text-faint" />
+                          ) : null}
+                          <span className="meta-sm shrink-0 text-faint">{command.category}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               ) : (
-                <div className="p-8 text-center text-sm text-muted">
-                  No commands found matching &ldquo;{query}&rdquo;
-                </div>
+                <p className="px-4 py-10 text-center text-sm text-muted">
+                  Nothing matches &ldquo;{query}&rdquo;
+                </p>
               )}
             </div>
 
-            {/* Modal Footer with DaisyUI style shortcut key tags & DaisyUI badge */}
-            <div className="flex items-center justify-between border-t border-subtle px-4 py-2.5 bg-subtle/40 text-xs text-muted">
-              {/* DaisyUI Powered Logo Badge */}
-              <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                <svg className="h-3.5 w-3.5 text-[#1AD1A5]" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="currentColor" fillOpacity="0.2" />
-                  <circle cx="12" cy="12" r="3" fill="currentColor" />
-                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                </svg>
-                <span className="text-[#1AD1A5] font-semibold">daisyUI</span>
-              </div>
-
-              {/* DaisyUI KBD Controls */}
-              <div className="flex items-center gap-2 font-mono text-[11px]">
-                <span className="flex items-center gap-1">
-                  <kbd className="kbd kbd-xs bg-surface border border-subtle text-foreground px-1.5 py-0.5 rounded">↑↓</kbd>
-                  <span>navigate</span>
-                </span>
-                <span className="flex items-center gap-1">
-                  <kbd className="kbd kbd-xs bg-surface border border-subtle text-foreground px-1.5 py-0.5 rounded">↵</kbd>
-                  <span>select</span>
-                </span>
-                <span className="flex items-center gap-1">
-                  <kbd className="kbd kbd-xs bg-surface border border-subtle text-foreground px-1.5 py-0.5 rounded">esc</kbd>
-                  <span>close</span>
-                </span>
-              </div>
+            <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+              <p className="meta-sm text-faint">HM — Index</p>
+              <p className="meta-sm flex gap-3 text-faint">
+                <span>↑↓ move</span>
+                <span>↵ open</span>
+                <span>esc close</span>
+              </p>
             </div>
           </motion.div>
         </motion.div>

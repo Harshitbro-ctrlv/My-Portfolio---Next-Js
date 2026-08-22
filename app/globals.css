@@ -2,111 +2,126 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   HM — Design tokens
+   Identity: CODE / SYSTEM / MOTION
+   Accent is drawn from the desk lamp in the hero frame sequence (warm ember)
+   against the periwinkle night of the illustration.
+   ========================================================================== */
+
 @layer base {
   :root {
-    --background: #F5F4EF;
-    --foreground: #111111;
-    --surface: #FFFFFF;
-    --surface-secondary: #F5F4EF;
-    --muted: #5A5A5A;
-    --accent: #557A00;
-    --border: rgba(0, 0, 0, 0.10);
-    --subtle: rgba(0, 0, 0, 0.06);
+    color-scheme: light;
+
+    --bg: #f2f0ea;
+    --bg-deep: #eae7df;
+    --surface: #fbfaf7;
+    --surface-2: #f0eee7;
+    --fg: #14130f;
+    --fg-soft: #3a3833;
+    --muted: #5e5b54;
+    --faint: #8d8a82;
+    --accent: #b23a17;
+    --accent-soft: rgba(178, 58, 23, 0.12);
+    --line: rgba(20, 19, 15, 0.14);
+    --line-soft: rgba(20, 19, 15, 0.07);
+    --grain-opacity: 0.035;
+    --shadow-ambient: 0 24px 60px -32px rgba(20, 19, 15, 0.28);
+
+    /* Legacy aliases — keep older utility names resolving to the new system. */
+    --background: var(--bg);
+    --foreground: var(--fg);
+    --surface-secondary: var(--surface-2);
+    --border: var(--line);
+    --subtle: var(--line-soft);
   }
 
   .dark {
-    --background: #090909;
-    --foreground: #F3F1EA;
-    --surface: #111111;
-    --surface-secondary: #171717;
-    --muted: #9A9A9A;
-    --accent: #B8FF4A;
-    --border: rgba(255, 255, 255, 0.10);
-    --subtle: rgba(255, 255, 255, 0.06);
+    color-scheme: dark;
+
+    --bg: #0a0a0b;
+    --bg-deep: #050506;
+    --surface: #101012;
+    --surface-2: #16161a;
+    --fg: #edebe6;
+    --fg-soft: #c9c6bf;
+    --muted: #8e8b85;
+    --faint: #67645e;
+    --accent: #ff6a3d;
+    --accent-soft: rgba(255, 106, 61, 0.14);
+    --line: rgba(237, 235, 230, 0.13);
+    --line-soft: rgba(237, 235, 230, 0.06);
+    --grain-opacity: 0.05;
+    --shadow-ambient: 0 32px 80px -40px rgba(0, 0, 0, 0.8);
   }
 
-  :root[data-scroll-theme="dark"]:not([data-theme-lock="true"]) {
-    --background: #090909;
-    --foreground: #F3F1EA;
-    --surface: #111111;
-    --surface-secondary: #171717;
-    --muted: #9A9A9A;
-    --accent: #B8FF4A;
-    --border: rgba(255, 255, 255, 0.10);
-    --subtle: rgba(255, 255, 255, 0.06);
+  html {
+    /* `clip` prevents horizontal overflow without creating the scroll
+       container that would stop the hero's sticky viewport from pinning. */
+    overflow-x: clip;
+    scroll-behavior: auto;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  :root[data-scroll-theme="light"]:not([data-theme-lock="true"]) {
-    --background: #F5F4EF;
-    --foreground: #111111;
-    --surface: #FFFFFF;
-    --surface-secondary: #F5F4EF;
-    --muted: #5A5A5A;
-    --accent: #557A00;
-    --border: rgba(0, 0, 0, 0.10);
-    --subtle: rgba(0, 0, 0, 0.06);
+  body {
+    margin: 0;
+    padding: 0;
+    overflow-x: clip;
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans), Inter, system-ui, sans-serif;
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
-  *,
-  *::before,
-  *::after {
-    /* Scoped transitions on specific utility classes instead of universal * selector for optimal scroll performance */
+  * {
+    box-sizing: border-box;
   }
 
-  [data-theme-lock="true"] *,
-  [data-theme-lock="true"] *::before,
-  [data-theme-lock="true"] *::after {
-    transition: none !important;
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
   }
 
-  [data-low-end="true"] *,
-  [data-low-end="true"] *::before,
-  [data-low-end="true"] *::after {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border: 2px solid var(--bg);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Low-end devices: strip the expensive paint work, keep the layout. */
+  [data-low-end="true"] * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 
-  /* Disable complex gradients and shadows on low-end */
-  [data-low-end="true"] .bg-gradient-to-r,
-  [data-low-end="true"] .bg-gradient-to-b,
-  [data-low-end="true"] .bg-gradient-to-br,
-  [data-low-end="true"] .bg-gradient-to-bl,
-  [data-low-end="true"] .bg-gradient-to-t,
-  [data-low-end="true"] .bg-gradient-to-tr,
-  [data-low-end="true"] .bg-gradient-to-tl,
-  [data-low-end="true"] .from-accent\/5,
-  [data-low-end="true"] .via-transparent,
-  [data-low-end="true"] .to-transparent,
-  [data-low-end="true"] .opacity-10 {
-    background: none !important;
-  }
-
-  [data-low-end="true"] .shadow-2xl,
-  [data-low-end="true"] .shadow-xl,
-  [data-low-end="true"] .shadow-lg,
-  [data-low-end="true"] .shadow-md {
-    box-shadow: none !important;
-  }
-
-  [data-low-end="true"] .backdrop-blur-xl,
-  [data-low-end="true"] .backdrop-blur-md,
-  [data-low-end="true"] .backdrop-blur-sm,
-  [data-low-end="true"] .backdrop-blur {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  /* Reduce paint complexity for images */
-  [data-low-end="true"] img {
-    content-visibility: auto;
-  }
-
-  /* Simplify border radius animations */
-  [data-low-end="true"] .rounded-xl,
-  [data-low-end="true"] .rounded-2xl,
-  [data-low-end="true"] .rounded-full {
-    border-radius: 0.5rem !important;
+  [data-low-end="true"] .grain,
+  [data-low-end="true"] .grid-guides {
+    display: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -121,67 +136,190 @@
   }
 }
 
-html, body {
-  padding: 0;
-  margin: 0;
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Inter, system-ui, sans-serif;
-  scroll-behavior: auto !important;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  /* `hidden` creates a scroll container in Chromium and prevents the hero's
-     sticky viewport from pinning. `clip` prevents horizontal overflow without
-     becoming that containing scroll container. */
-  overflow-x: clip;
-}
+/* ==========================================================================
+   Layout primitives
+   ========================================================================== */
 
-* {
-  box-sizing: border-box;
-}
-
-::selection {
-  background: var(--accent);
-  color: var(--background);
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--muted);
-  border-radius: 3px;
-  opacity: 0.5;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
-}
-
-.section-shell {
-  width: min(1200px, calc(100% - 1.5rem));
+.shell {
+  width: 100%;
+  max-width: 1440px;
   margin-inline: auto;
+  padding-inline: 1.25rem;
 }
 
-@media (min-width: 480px) {
-  .section-shell {
-    width: min(1200px, calc(100% - 2rem));
+@media (min-width: 640px) {
+  .shell {
+    padding-inline: 2rem;
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
+  .shell {
+    padding-inline: 3.5rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .shell {
+    padding-inline: 4.5rem;
+  }
+}
+
+/* Retained for any older markup that still references it. */
+.section-shell {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
   .section-shell {
-    width: min(1200px, calc(100% - 3rem));
+    padding-inline: 2rem;
   }
 }
 
 @media (min-width: 1024px) {
   .section-shell {
-    width: min(1200px, calc(100% - 4rem));
+    padding-inline: 3.5rem;
+  }
+}
+
+.section {
+  position: relative;
+  padding-block: 6rem;
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding-block: 8.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .section {
+    padding-block: 10.5rem;
+  }
+}
+
+.rule {
+  height: 1px;
+  width: 100%;
+  background: var(--line);
+  border: 0;
+}
+
+.rule-soft {
+  height: 1px;
+  width: 100%;
+  background: var(--line-soft);
+  border: 0;
+}
+
+/* Four column guides, barely visible — a reminder that this is an interface
+   laid out on a grid rather than a stack of cards. */
+.grid-guides {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .grid-guides {
+    display: block;
+    padding-inline: 3.5rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .grid-guides {
+    padding-inline: 4.5rem;
+  }
+}
+
+.grid-guides::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--line-soft) 0 1px,
+    transparent 1px calc(100% / 6)
+  );
+  opacity: 0.75;
+}
+
+/* Film grain: one fixed layer above the content, no blur, no gradients. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   Type voices
+   display  — Instrument Serif, editorial statements
+   sans     — Geist, reading copy
+   mono     — Geist Mono, system metadata
+   ========================================================================== */
+
+.display {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.94;
+  text-wrap: balance;
+}
+
+.display-italic {
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.meta {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-sm {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.prose-lead {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 46ch;
+}
+
+@media (min-width: 768px) {
+  .prose-lead {
+    font-size: 1.1875rem;
   }
 }
 
@@ -189,12 +327,23 @@ html, body {
   text-wrap: balance;
 }
 
-/* Hero Sticky Container & Canvas Styling */
+.text-pretty {
+  text-wrap: pretty;
+}
+
+/* ==========================================================================
+   HERO — 270 frame scroll sequence
+   The wrapper/sticky/canvas geometry below is load-bearing for the frame
+   engine (it measures section.offsetHeight against the sticky viewport).
+   Do not change these three rules.
+   ========================================================================== */
+
 .hero-scroll-wrapper {
   position: relative;
   width: 100%;
   height: 500vh;
   height: 500svh;
+  z-index: 2;
 }
 
 .hero-sticky-container {
@@ -204,7 +353,7 @@ html, body {
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  background: var(--background);
+  background: #0a0a0b;
   z-index: 0;
 }
 
@@ -219,337 +368,442 @@ html, body {
   will-change: transform;
 }
 
-.hero-canvas-vignette {
+/* With reduced motion the sequence never plays, so there is nothing to scrub
+   through — collapse the scroll runway to a single viewport. */
+.hero-scroll-wrapper[data-static="true"] {
+  height: 100vh;
+  height: 100svh;
+}
+
+/* --- Hero composition (safe to restyle: purely presentational) --- */
+
+.hero-scrim {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 50% 45%, transparent 20%, rgba(0, 0, 0, 0.25) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.4), transparent 35%, rgba(0, 0, 0, 0.5));
-  opacity: calc(0.9 - (var(--hero-progress, 0) * 0.5));
-  transition: opacity 300ms ease;
+    linear-gradient(
+      to bottom,
+      rgba(6, 6, 10, 0.72) 0%,
+      rgba(6, 6, 10, 0.18) 32%,
+      rgba(6, 6, 10, 0.24) 58%,
+      rgba(6, 6, 10, 0.86) 100%
+    );
 }
 
-.hero-overlay {
-  opacity: clamp(0, calc(1 - (var(--hero-progress, 0) / 0.14)), 1);
-  transform: translateY(calc(-36px * min(var(--hero-progress, 0) / 0.14, 1)));
-  transition: opacity 120ms linear;
+.hero-scrim-edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgba(6, 6, 10, 0.72) 0%,
+    rgba(6, 6, 10, 0.1) 42%,
+    transparent 70%
+  );
+  opacity: calc(1 - (var(--hero-progress, 0) * 0.35));
 }
 
-.hero-title {
-  color: white;
-  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35);
+/* The headline block clears out early so the animation can breathe. */
+.hero-lede {
+  opacity: clamp(0, calc(1 - (var(--hero-progress, 0) / 0.13)), 1);
+  transform: translate3d(0, calc(-28px * min(var(--hero-progress, 0) / 0.13, 1)), 0);
+  will-change: opacity, transform;
 }
 
-.hero-scroll-hint {
-  color: rgba(255, 255, 255, 0.72);
+/* Corner telemetry persists much longer — it is the instrument panel. */
+.hero-telemetry {
+  opacity: clamp(0, calc(1 - (max(var(--hero-progress, 0) - 0.86, 0) / 0.1)), 1);
 }
 
-@layer utilities {
-  .animate-in {
-    animation: fadeIn 0.5s ease-out forwards;
+.hero-cue {
+  opacity: clamp(0, calc(1 - (var(--hero-progress, 0) / 0.06)), 1);
+}
+
+.hero-frame-track {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background: rgba(237, 235, 230, 0.18);
+  overflow: hidden;
+}
+
+.hero-frame-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(var(--hero-progress, 0));
+  background: var(--accent);
+}
+
+@keyframes hm-cue {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+
+.hero-cue-arrow {
+  animation: hm-cue 2.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes hm-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.status-dot {
+  animation: hm-pulse 2.4s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Custom cursor (desktop, motion-enabled only)
+   ========================================================================== */
+
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none;
+}
+
+/* Text fields keep their caret. */
+html.has-custom-cursor.cursor-native,
+html.has-custom-cursor.cursor-native * {
+  cursor: auto;
+}
+
+.hm-cursor-root {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 95;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hm-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  height: 8px;
+  width: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 1px solid transparent;
+  opacity: 1;
+  transition:
+    height 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    margin 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    opacity 0.2s ease;
+}
+
+.hm-cursor[data-visible="false"],
+.hm-cursor[data-variant="native"] {
+  opacity: 0;
+}
+
+.hm-cursor[data-variant="ring"] {
+  height: 36px;
+  width: 36px;
+  margin: -18px 0 0 -18px;
+  background: transparent;
+  border-color: var(--accent);
+}
+
+.hm-cursor[data-variant="label"] {
+  height: 72px;
+  width: 72px;
+  margin: -36px 0 0 -36px;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.hm-cursor-label {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.5625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bg);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
+}
+
+.hm-cursor[data-variant="label"] .hm-cursor-label {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Components
+   ========================================================================== */
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+    --tw-ring-offset-color: var(--bg);
   }
 
-  .slide-up-in {
-    animation: slideUp 0.6s ease-out forwards;
+  .btn-primary {
+    @apply btn rounded-full px-6 py-3;
+    background: var(--fg);
+    color: var(--bg);
   }
 
-  /* Low-end device fallback animations - CSS-only, no JS overhead */
-  .animate-fade-in-up {
-    opacity: 0;
-    transform: translateY(16px);
-    animation: fadeInUp 0.5s ease-out forwards;
+  .btn-primary:hover {
+    background: var(--accent);
+    color: var(--bg);
   }
 
-  @keyframes fadeInUp {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  .btn-secondary {
+    @apply btn rounded-full px-6 py-3;
+    color: var(--fg);
+    border: 1px solid var(--line);
+    background: transparent;
   }
 
-  /* Content visibility for offscreen sections - huge performance win */
-  .content-auto {
-    content-visibility: auto;
-    contain-intrinsic-size: 1px 500px;
+  .btn-secondary:hover {
+    border-color: var(--fg);
   }
 
-  .content-auto-lg {
-    content-visibility: auto;
-    contain-intrinsic-size: 1px 800px;
+  .btn-ghost {
+    @apply btn rounded-full px-4 py-2;
+    color: var(--muted);
   }
 
-  .content-auto-xl {
-    content-visibility: auto;
-    contain-intrinsic-size: 1px 1200px;
+  .btn-ghost:hover {
+    color: var(--fg);
   }
 
-  /* Performance utilities */
-  .will-change-transform {
+  /* An outlined pill sized for the hero, legible over the artwork. */
+  .btn-on-media {
+    @apply btn rounded-full px-6 py-3;
+    color: #f5f3ee;
+    border: 1px solid rgba(245, 243, 238, 0.34);
+    background: rgba(10, 10, 11, 0.24);
+    backdrop-filter: blur(2px);
+  }
+
+  .btn-on-media:hover {
+    background: #f5f3ee;
+    border-color: #f5f3ee;
+    color: #0a0a0b;
+  }
+
+  /* Underline that draws in from the left on hover / focus. */
+  .link-swipe {
+    position: relative;
+    display: inline-block;
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .link-swipe::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .link-swipe:hover::after,
+  .link-swipe:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full px-3 py-1;
+    font-family: var(--font-mono), monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border: 1px solid var(--line-soft);
+  }
+
+  .chip:hover {
+    color: var(--fg);
+    border-color: var(--line);
+  }
+
+  .field {
+    @apply w-full bg-transparent py-2.5 text-sm transition-colors duration-200;
+    color: var(--fg);
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+  }
+
+  .field::placeholder {
+    color: var(--faint);
+  }
+
+  .field:focus {
+    outline: none;
+    border-bottom-color: var(--accent);
+  }
+
+  .field-label {
+    font-family: var(--font-mono), monospace;
+    font-size: 0.625rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  /* Media frame used by every project plate — isolates paint for the
+     hover transforms happening inside it. */
+  .plate {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-2);
+    contain: paint;
+  }
+
+  /* Oversized so the parallax offset never exposes an edge. */
+  .plate-parallax {
+    position: absolute;
+    inset: -6% 0;
     will-change: transform;
   }
 
-  .will-change-opacity {
-    will-change: opacity;
+  .plate-img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.06) brightness(0.94);
+    transition:
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.6s ease;
   }
 
-  .will-change-scroll {
-    will-change: scroll-position;
+  .plate-tint {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    opacity: 0;
+    mix-blend-mode: color;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
   }
 
-  .contain-layout {
-    contain: layout;
+  .group:hover .plate-img {
+    transform: scale(1.04);
+    filter: grayscale(0.15) contrast(1.02) brightness(1);
+  }
+
+  .group:hover .plate-tint {
+    opacity: 0.18;
+  }
+
+  /* Metadata laid over the media on hover. It duplicates copy that is already
+     in the DOM, so there is nothing to lose on touch devices. */
+  .plate-caption {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.125rem;
+    color: #f5f3ee;
+    background: linear-gradient(to top, rgba(6, 6, 10, 0.78), rgba(6, 6, 10, 0));
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.45s ease,
+      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (min-width: 640px) {
+    .plate-caption {
+      padding: 1.5rem;
+    }
+  }
+
+  .group:hover .plate-caption,
+  .group:focus-within .plate-caption {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+
+@layer utilities {
+  .clip-reveal {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .clip-reveal-in {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .stroke-text {
+    -webkit-text-stroke: 1px var(--line);
+    color: transparent;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   .contain-paint {
     contain: paint;
   }
 
-  .contain-strict {
-    contain: strict;
-  }
-
-  .contain-content {
-    contain: content;
-  }
-
-  /* GPU acceleration hints */
-  .gpu-accelerated {
+  .gpu {
     transform: translateZ(0);
     backface-visibility: hidden;
-    perspective: 1000px;
   }
 
-  /* Reduce layout thrashing */
-  .layout-optimized {
-    content-visibility: auto;
-    contain-intrinsic-size: 1px 1000px;
+  .animate-fade-in-up {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: hm-fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
-}
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  @keyframes hm-fade-up {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 @media print {
   .hero-scroll-wrapper,
-  .fixed,
-  .sticky {
+  .grain,
+  .grid-guides,
+  .fixed {
     display: none !important;
-  }
-}
-
-img {
-  max-width: 100%;
-  height: auto;
-}
-
-@layer components {
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none;
-  }
-  
-  .btn-primary {
-    @apply btn px-6 py-3 rounded-md text-background;
-    background-color: var(--foreground);
-  }
-  
-  .btn-primary:hover {
-    background-color: color-mix(in srgb, var(--foreground) 90%, transparent);
-  }
-  
-  .dark .btn-primary,
-  [data-theme="dark"] .btn-primary {
-    background-color: var(--accent);
-    color: var(--background);
-  }
-  
-  .dark .btn-primary:hover,
-  [data-theme="dark"] .btn-primary:hover {
-    background-color: color-mix(in srgb, var(--accent) 90%, transparent);
-  }
-  
-  .btn-secondary {
-    @apply btn px-6 py-3 rounded-md text-foreground;
-    background-color: var(--surface);
-    border: 1px solid var(--subtle);
-  }
-  
-  .btn-secondary:hover {
-    background-color: var(--surface-secondary);
-    border-color: var(--border);
-  }
-  
-  .btn-ghost {
-    @apply btn px-4 py-2 rounded-md text-muted;
-  }
-  
-  .btn-ghost:hover {
-    color: var(--foreground);
-    background-color: var(--subtle);
-  }
-  
-  .btn-link {
-    @apply btn px-0 py-1 text-sm font-medium text-muted underline-offset-2;
-  }
-  
-  .btn-link:hover {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-
-  .link {
-    color: var(--muted);
-    transition: color 0.2s ease;
-  }
-  
-  .link:hover {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  
-  .link-muted {
-    color: var(--muted);
-    transition: color 0.2s ease;
-  }
-  
-  .link-muted:hover {
-    color: var(--foreground);
-  }
-
-  .card {
-    @apply rounded-xl transition-colors duration-200;
-    background-color: var(--surface);
-    border: 1px solid var(--subtle);
-  }
-  
-  .card:hover {
-    border-color: var(--border);
-  }
-  
-  .card-hover {
-    @apply card;
-  }
-  
-  .card-hover:hover {
-    box-shadow: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
-  }
-
-  /* Motion utilities - CSS-based for performance */
-  .hover-lift {
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-  }
-  
-  .hover-lift:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 24px rgba(0,0,0,0.08), 0 4px 8px rgba(0,0,0,0.05);
-  }
-
-  .hover-scale {
-    transition: transform 0.4s ease;
-  }
-  
-  .hover-scale:hover {
-    transform: scale(1.015);
-  }
-
-  .hover-scale-subtle {
-    transition: transform 0.5s ease;
-  }
-  
-  .hover-scale-subtle:hover {
-    transform: scale(1.01);
-  }
-
-  .hover-border {
-    transition: border-color 0.25s ease;
-  }
-  
-  .hover-border:hover {
-    border-color: var(--accent);
-  }
-
-  .transition-subtle {
-    transition: all 0.25s ease;
-  }
-
-  /* Respect reduced motion */
-  @media (prefers-reduced-motion: reduce) {
-    .hover-lift,
-    .hover-scale,
-    .hover-scale-subtle,
-    .hover-border,
-    .transition-subtle,
-    .btn,
-    .link,
-    .link-muted,
-    .card,
-    .input {
-      transition-duration: 0.01ms !important;
-      animation-duration: 0.01ms !important;
-    }
-    
-    .hover-lift:hover {
-      transform: none;
-      box-shadow: none;
-    }
-    
-    .hover-scale:hover,
-    .hover-scale-subtle:hover {
-      transform: none;
-    }
-  }
-
-  .input {
-    @apply w-full px-4 py-3 rounded-md transition-all duration-200;
-    background-color: var(--background);
-    border: 1px solid var(--subtle);
-    color: var(--foreground);
-  }
-  
-  .input::placeholder {
-    color: var(--muted);
-  }
-  
-  .input:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 50%, transparent);
-    border-color: var(--accent);
-  }
-  
-  .input-error {
-    @apply input;
-    border-color: #ef4444;
-  }
-  
-  .input-error:focus {
-    box-shadow: 0 0 0 2px color-mix(in srgb, #ef4444 50%, transparent);
-    border-color: #ef4444;
-  }
-
-  .label {
-    @apply block text-sm font-medium mb-2;
-    color: var(--foreground);
-  }
-
-  .section-heading {
-    @apply mb-10 max-w-3xl sm:mb-14;
-  }
-  
-  .section-eyebrow {
-    @apply font-mono text-[11px] uppercase tracking-[0.3em];
-    color: var(--accent);
-  }
-  
-  .section-title {
-    @apply mt-4 text-display-sm font-light tracking-tight text-balance;
-    color: var(--foreground);
-  }
-  
-  .section-description {
-    @apply mt-4 text-body-lg leading-relaxed;
-    color: var(--muted);
   }
 }

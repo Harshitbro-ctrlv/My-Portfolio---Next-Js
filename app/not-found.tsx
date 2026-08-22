@@ -1,17 +1,31 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <main className="grid min-h-screen place-items-center bg-base-100 px-6 text-center">
-      <div className="max-w-lg">
-        <p className="font-mono text-sm uppercase tracking-[0.28em] text-primary">404</p>
-        <h1 className="mt-4 text-4xl font-semibold text-balance md:text-6xl">This page drifted out of orbit.</h1>
-        <p className="mt-5 text-base text-white/64">The portfolio is still here. Head back to the main experience.</p>
-        <Link href="/" className="btn btn-primary mt-8">
-          <ArrowLeft size={18} />
-          Back home
-        </Link>
+    <main className="grid min-h-svh place-items-center px-6">
+      <div className="w-full max-w-xl">
+        <p className="meta text-accent">Error / 404</p>
+
+        <h1 className="display mt-6 text-display-xl text-fg">
+          Nothing is <span className="display-italic text-accent">mapped</span> to this route.
+        </h1>
+
+        <p className="prose-lead mt-6">
+          The page you asked for does not exist — or it moved while the site was being rebuilt.
+          Everything else is still where it was.
+        </p>
+
+        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-line pt-6">
+          <Link href="/" className="meta link-swipe text-fg">
+            Back to index →
+          </Link>
+          <Link href="/#work" className="meta link-swipe text-muted">
+            Selected work →
+          </Link>
+          <Link href="/#contact" className="meta link-swipe text-muted">
+            Contact →
+          </Link>
+        </div>
       </div>
     </main>
   );

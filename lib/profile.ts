@@ -1,4 +1,4 @@
-import type { Certification, LinkItem, NavItem, Project, SkillGroup, StatItem, TimelineItem } from "@/types/profile";
+import type { Certification, LinkItem, Project, TimelineItem } from "@/types/profile";
 
 export const profile = {
   name: "Harshit Mishra",
@@ -18,54 +18,11 @@ export const profile = {
   note: ""
 };
 
-export const navItems: NavItem[] = [
-  { label: "About", href: "#about" },
-  { label: "Work", href: "#projects" },
-  { label: "Experience", href: "#experience" },
-  { label: "Skills", href: "#skills" },
-  { label: "Contact", href: "#contact" }
-];
-
 export const socialLinks: LinkItem[] = [
   { label: "LinkedIn", href: profile.linkedin },
   { label: "GitHub", href: profile.github },
   { label: "LeetCode", href: profile.leetcode }
 ];
-
-export const stats: StatItem[] = [
-  { label: "Problems Solved", value: 26, suffix: "+" },
-  { label: "LinkedIn Connections", value: 489, suffix: "+" },
-  { label: "Technologies Learned", value: 12, suffix: "+" }
-];
-
-export const skills: SkillGroup[] = [
-  {
-    title: "Frontend",
-    items: ["React.js", "Next.js", "TypeScript", "JavaScript (ES6+)", "Tailwind CSS", "DaisyUI", "HTML5", "CSS3"]
-  },
-  {
-    title: "Backend",
-    items: ["Node.js", "Express.js", "REST APIs", "JWT Auth", "Nodemailer"]
-  },
-  {
-    title: "Database",
-    items: ["MongoDB", "Mongoose", "Microsoft SQL Server", "MySQL"]
-  },
-  {
-    title: "Languages",
-    items: ["JavaScript", "Python", "C++", "SQL"]
-  },
-  {
-    title: "AI & Tools",
-    items: ["Generative AI", "ChatGPT", "Prompt Engineering", "AI Integrations"]
-  },
-  {
-    title: "Dev Tools",
-    items: ["Git", "GitHub", "VS Code", "Postman", "Linux", "Blockchain basics"]
-  }
-];
-
-export const techStack = Array.from(new Set(skills.flatMap((group) => group.items)));
 
 export const experience: TimelineItem[] = [
   {
@@ -107,95 +64,33 @@ export const education: TimelineItem[] = [
 
 export const projects: Project[] = [
   {
-    slug: "mern-full-stack-app",
-    title: "MERN Full-Stack App",
-    description:
-      "A full-stack web application built with MongoDB, Express.js, React, and Node.js. Features user authentication with JWT, RESTful API design, and a clean responsive UI.",
-    longDescription:
-      "A comprehensive full-stack web application demonstrating modern MERN stack development practices. Built with scalability and security in mind, featuring robust authentication, efficient data management, and a polished user experience.",
-    image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80",
-    technologies: ["MongoDB", "Express.js", "React", "Node.js", "JWT"],
-    github: profile.github,
-    demo: "#",
-    features: [
-      "User authentication with JWT tokens",
-      "RESTful API with Express.js",
-      "MongoDB database with Mongoose ODM",
-      "Responsive React frontend",
-      "Protected routes and authorization",
-      "Form validation and error handling"
-    ],
-    challenges: [
-      "Implementing secure authentication flow",
-      "Designing efficient database schema",
-      "Managing state across components"
-    ],
-    outcomes: [
-      "Built a production-ready full-stack application",
-      "Gained deep understanding of MERN architecture",
-      "Implemented industry-standard security practices"
-    ]
-  },
-  {
     slug: "portfolio-website",
-    title: "Portfolio Website",
+    title: "My Portfolio Website",
     description:
-      "A performance-focused personal brand site with modular sections, motion design, SEO metadata, dark/light mode, and a validated contact workflow built with Next.js.",
-    longDescription:
-      "A modern, performance-optimized portfolio website showcasing technical skills and projects. Built with Next.js 15, featuring advanced animations, accessibility features, and comprehensive SEO optimization.",
+      "This site. A scroll-driven 270-frame canvas sequence in the hero, an editorial layout, a designed light and dark mode, and a validated contact route — built on the Next.js App Router.",
     image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80",
-    technologies: ["Next.js", "TypeScript", "Framer Motion", "Tailwind CSS"],
-    github: profile.github,
-    demo: "#",
-    features: [
-      "Canvas-based scroll animation with 270 frames",
-      "Dark/light theme with system preference detection",
-      "Smooth scroll with Lenis",
-      "Command palette with keyboard shortcuts",
-      "Contact form with email integration",
-      "Responsive design for all devices",
-      "SEO optimized with JSON-LD schema"
-    ],
-    challenges: [
-      "Optimizing 270-frame scroll animation for performance",
-      "Implementing adaptive rendering for low-end devices",
-      "Ensuring WCAG AA accessibility compliance"
-    ],
-    outcomes: [
-      "Achieved 95+ Lighthouse score across all metrics",
-      "Created a standout portfolio piece",
-      "Demonstrated advanced frontend engineering skills"
-    ]
+    technologies: ["Next.js", "TypeScript", "React", "Tailwind CSS", "Framer Motion", "Canvas 2D"],
+    github: "https://github.com/Harshitbro-ctrlv/My-Portfolio---Next-Js",
+    demo: "https://harshit-mishra-delta.vercel.app"
   },
   {
-    slug: "generative-ai-explorer",
-    title: "Generative AI Explorer",
+    slug: "pulse-music-app",
+    title: "Pulse — Simple Music App",
     description:
-      "A web app that integrates ChatGPT and Generative AI APIs to let users create, explore, and save AI-generated content with a clean prompt interface.",
-    longDescription:
-      "An interactive web application that leverages the power of Generative AI to create, explore, and manage AI-generated content. Features an intuitive prompt interface and content management system.",
+      "A music streaming app split into two deployables: an Express and MongoDB API with listener/artist auth and ImageKit-backed uploads, and a React and Vite client with its own audio player.",
+    image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80",
+    technologies: ["React", "Vite", "Express", "MongoDB", "Mongoose", "ImageKit"],
+    github: "https://github.com/Harshitbro-ctrlv/Simple_Music_WebApp",
+    demo: "https://frontend-chi-beryl-91.vercel.app"
+  },
+  {
+    slug: "vega-code-explainer",
+    title: "React Code Explainer — powered by Groq",
+    description:
+      "Vega: paste a snippet, choose a depth, get a structured explanation back. React on the front, an Express proxy holding the Groq key on the back, so it never reaches the browser.",
     image: "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?auto=format&fit=crop&w=1200&q=80",
-    technologies: ["React", "JavaScript", "Generative AI", "ChatGPT API"],
-    github: profile.github,
-    demo: "#",
-    features: [
-      "Integration with ChatGPT API",
-      "Real-time AI content generation",
-      "Content history and management",
-      "Customizable prompt templates",
-      "Export functionality",
-      "Responsive UI with loading states"
-    ],
-    challenges: [
-      "Managing API rate limits and costs",
-      "Implementing streaming responses",
-      "Creating an intuitive prompt interface"
-    ],
-    outcomes: [
-      "Built practical experience with AI APIs",
-      "Created a useful tool for content creation",
-      "Learned prompt engineering best practices"
-    ]
+    technologies: ["React", "Vite", "Express", "Groq API", "Llama 3.3 70B"],
+    github: "https://github.com/Harshitbro-ctrlv/Vega-Code"
   }
 ];
 
@@ -222,12 +117,8 @@ export const certifications: Certification[] = [
   }
 ];
 
-export const achievements = [
-  "Building real-world MERN stack apps with authentication, REST APIs, and MongoDB as a BCA student.",
-  "Solved 26+ problems on LeetCode focusing on strings, arrays, and algorithmic thinking in C++ & Python.",
-  "Earned certifications in Generative AI, Blockchain, and completed a JavaScript-focused web development internship at Kodbud."
-];
-
+/* Last-known snapshot, rendered on the server and while `/api/leetcode` is in
+   flight. The live route is the source of truth — see `components/sections/lab.tsx`. */
 export const leetcodeStats = {
   username: "mish123_harshit",
   profileUrl: "https://leetcode.com/u/mish123_harshit/",
@@ -248,20 +139,3 @@ export const leetcodeStats = {
     "Valid Palindrome"
   ]
 };
-
-export async function fetchLeetcodeLiveStats(username: string = "mish123_harshit") {
-  try {
-    const response = await fetch(`/api/leetcode?username=${username}`, {
-      next: { revalidate: 3600 }, // ISR: revalidate every hour
-    });
-
-    if (!response.ok) {
-      return leetcodeStats;
-    }
-
-    return await response.json();
-  } catch {
-    // Return fallback static data if API fails
-    return leetcodeStats;
-  }
-}

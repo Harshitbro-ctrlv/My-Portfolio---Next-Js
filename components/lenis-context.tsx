@@ -1,25 +1,23 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import Lenis from "lenis";
 
-interface LenisContextValue {
-  lenis: Lenis | null;
-}
-
-const LenisContext = createContext<LenisContextValue>({ lenis: null });
+const LenisContext = createContext<Lenis | null>(null);
 
 export function LenisProvider({ children }: { children: ReactNode }) {
-  const lenisRef = useRef<Lenis | null>(null);
-  const prefersReducedMotion = typeof window !== "undefined" 
-    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches 
-    : false;
+  // State, not a ref: consumers need to re-subscribe once the instance exists.
+  const [lenis, setLenis] = useState<Lenis | null>(null);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const supportsDesktopMotion = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+    // Native scrolling on touch: smoothing there fights the platform and costs
+    // frames the hero sequence needs.
     if (prefersReducedMotion || !supportsDesktopMotion) return;
 
-    const lenis = new Lenis({
+    const instance = new Lenis({
       duration: 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
@@ -28,33 +26,23 @@ export function LenisProvider({ children }: { children: ReactNode }) {
       anchors: { offset: -72 },
     });
 
-    lenisRef.current = lenis;
-
-    let frame = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
+    let frame = requestAnimationFrame(function raf(time: number) {
+      instance.raf(time);
       frame = requestAnimationFrame(raf);
-    };
-    frame = requestAnimationFrame(raf);
+    });
+
+    setLenis(instance);
 
     return () => {
       cancelAnimationFrame(frame);
-      lenis.destroy();
-      lenisRef.current = null;
+      instance.destroy();
+      setLenis(null);
     };
-  }, [prefersReducedMotion]);
+  }, []);
 
-  return (
-    <LenisContext.Provider value={{ lenis: lenisRef.current }}>
-      {children}
-    </LenisContext.Provider>
-  );
+  return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;
 }
 
 export function useLenis() {
-  const context = useContext(LenisContext);
-  if (!context) {
-    throw new Error("useLenis must be used within a LenisProvider");
-  }
-  return context;
+  return useContext(LenisContext);
 }

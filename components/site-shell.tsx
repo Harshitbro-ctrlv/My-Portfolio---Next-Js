@@ -1,41 +1,17 @@
 "use client";
 
-import { useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { CommandPalette } from "@/features/command-palette/command-palette";
-import { Navbar } from "@/components/navbar";
-import { ScrollToTopButton } from "@/components/scroll-to-top";
+import { SiteNav } from "@/components/navigation/site-nav";
+import { Cursor } from "@/components/ui/cursor";
+import { Preloader } from "@/components/ui/preloader";
 import { useDeviceCapabilities } from "@/hooks/use-device-capabilities";
-import { ScrollManagerProvider, useScrollProgress } from "@/components/scroll-manager";
+import { ScrollManagerProvider } from "@/components/scroll-manager";
+import { ScrollRestoration } from "@/components/scroll-restoration";
 import { LenisProvider } from "@/components/lenis-context";
-
-function ScrollProgressIndicator() {
-  const scrollProgress = useScrollProgress();
-  const prefersReducedMotion = useReducedMotion();
-  const { isLowEnd, isMobile } = useDeviceCapabilities();
-
-  const shouldAnimateScroll = !prefersReducedMotion && !isLowEnd && !isMobile;
-
-  if (!shouldAnimateScroll) return null;
-
-  return (
-    <div
-      aria-hidden
-      className="fixed left-0 top-0 z-[90] h-0.5 w-full origin-left pointer-events-none scroll-progress-bar"
-      style={{
-        transformOrigin: "left center",
-        transform: `scaleX(${scrollProgress})`,
-        background: "var(--accent)",
-        willChange: "transform",
-        transition: "transform 0.1s linear",
-      }}
-    />
-  );
-}
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
-
   const { isLowEnd } = useDeviceCapabilities();
 
   useEffect(() => {
@@ -43,75 +19,42 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   }, [isLowEnd]);
 
   useEffect(() => {
-    const previous = window.history.scrollRestoration;
-
-    window.history.scrollRestoration = "manual";
-
-    const key = `portfolio-scroll:${window.location.pathname}`;
-
-    const restore = () => {
-      if (window.location.hash) return;
-
-      const y = Number(sessionStorage.getItem(key) ?? 0);
-
-      requestAnimationFrame(() => {
-        window.scrollTo({
-          top: y,
-          behavior: "instant",
-        });
-      });
-    };
-
-    const persist = () => {
-      sessionStorage.setItem(key, String(window.scrollY));
-    };
-
-    restore();
-
-    window.addEventListener("pagehide", persist);
-
-    return () => {
-      persist();
-      window.history.scrollRestoration = previous;
-      window.removeEventListener("pagehide", persist);
-    };
-  }, []);
-
-  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (
-        (event.ctrlKey || event.metaKey) &&
-        event.key.toLowerCase() === "k"
-      ) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setPaletteOpen((open) => !open);
       }
     };
 
     window.addEventListener("keydown", onKey);
-
-    return () => {
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   return (
     <LenisProvider>
       <ScrollManagerProvider>
-        <ScrollProgressIndicator />
+        <ScrollRestoration />
+        <Preloader />
+        <Cursor />
 
-        <Navbar />
+        <a
+          href="#main-content"
+          className="btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-modal"
+        >
+          Skip to content
+        </a>
 
-        <main id="main-content">
+        <SiteNav onOpenPalette={() => setPaletteOpen(true)} />
+
+        {/* Texture layers: one fixed grain sheet and the column guides. */}
+        <div aria-hidden className="grid-guides" />
+        <div aria-hidden className="grain" />
+
+        <main id="main-content" className="relative">
           {children}
         </main>
 
-        <CommandPalette
-          open={paletteOpen}
-          onOpenChange={setPaletteOpen}
-        />
-
-        <ScrollToTopButton />
+        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       </ScrollManagerProvider>
     </LenisProvider>
   );

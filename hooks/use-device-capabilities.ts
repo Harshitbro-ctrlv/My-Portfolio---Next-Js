@@ -65,8 +65,13 @@ export function useDeviceCapabilities(): DeviceCapabilities {
       /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
       (Boolean(navigator.maxTouchPoints) && navigator.maxTouchPoints > 2 && /MacIntel/.test(navigator.platform));
 
-    // Only consider truly constrained devices as low-end, not just 4GB/4-core desktops
-    const isLowEnd = prefersReducedMotion || connectionSlow || isMobile || (hasLowMemory && hasFewCores);
+    // Only genuinely constrained devices count as low-end. A modern phone is
+    // not one: downgrading every handset strips all motion from mobile.
+    const isLowEnd =
+      prefersReducedMotion ||
+      connectionSlow ||
+      (hasLowMemory && hasFewCores) ||
+      (isMobile && (hasLowMemory || hasFewCores));
 
     setCapabilities({
       isLowEnd,
