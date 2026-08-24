@@ -42,7 +42,7 @@ export function About() {
             </div>
             <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-line-soft pt-3">
               <p className="meta-sm text-muted">{profile.name}</p>
-              <p className="meta-sm text-faint">BCA / 2023—2026</p>
+              <p className="meta-sm text-faint">BCA / 2024—2026</p>
             </div>
           </Reveal>
 
