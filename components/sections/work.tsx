@@ -11,6 +11,7 @@ const LAYOUTS = {
   split: WorkSplit,
 } as const;
 
+/** The `/projects` page body. Owns the page's `<h1>`. */
 export function Work() {
   return (
     <section id="work" className="section relative">
@@ -18,18 +19,18 @@ export function Work() {
         <Reveal>
           <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
             <p className="meta text-fg">
-              <span className="text-accent">03</span>
+              <span className="text-accent">02</span>
               <span className="px-2 text-faint">/</span>
-              Work
+              Projects
             </p>
             <p className="meta-sm text-faint">
-              {String(workItems.length).padStart(2, "0")} projects
+              {String(workItems.length).padStart(2, "0")} case studies
             </p>
           </div>
-          <h2 className="display mt-8 max-w-[20ch] text-[clamp(2.1rem,6.4vw,4.5rem)] text-fg">
+          <h1 className="display mt-8 max-w-[20ch] text-[clamp(2.1rem,6.4vw,4.5rem)] text-fg">
             Selected work, with the{" "}
             <span className="display-italic text-accent">reasoning</span> left in.
-          </h2>
+          </h1>
         </Reveal>
 
         <div className="mt-20 space-y-28 md:mt-28 md:space-y-40">

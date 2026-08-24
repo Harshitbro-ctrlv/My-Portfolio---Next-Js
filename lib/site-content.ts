@@ -2,26 +2,6 @@ import { profile, projects, experience, education, certifications } from "@/lib/
 import type { Project, TimelineItem } from "@/types/profile";
 
 /* -------------------------------------------------------------------------- */
-/*  Navigation index                                                          */
-/* -------------------------------------------------------------------------- */
-
-export interface SectionEntry {
-  /** Two-digit index shown in the nav. */
-  index: string;
-  label: string;
-  id: string;
-}
-
-export const sections: SectionEntry[] = [
-  { index: "01", label: "About", id: "about" },
-  { index: "02", label: "Toolkit", id: "toolkit" },
-  { index: "03", label: "Work", id: "work" },
-  { index: "04", label: "Path", id: "path" },
-  { index: "05", label: "Lab", id: "lab" },
-  { index: "06", label: "Contact", id: "contact" },
-];
-
-/* -------------------------------------------------------------------------- */
 /*  About                                                                     */
 /* -------------------------------------------------------------------------- */
 

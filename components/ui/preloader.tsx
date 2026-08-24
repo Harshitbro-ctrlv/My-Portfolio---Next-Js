@@ -16,12 +16,21 @@ const READY_TARGET = 18;
 /** Never hold the page hostage if the network stalls. */
 const HARD_TIMEOUT = 5000;
 
+/**
+ * Module-level, on purpose. The home route re-mounts on every client-side
+ * navigation back to `/`, and the curtain is a first-load event — not something
+ * to replay each time someone returns from another page.
+ */
+let curtainLifted = false;
+
 export function Preloader() {
   const [progress, setProgress] = useState<HeroFrameProgress>(() => getFrameProgress());
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(curtainLifted);
   const reduced = useReducedMotion();
 
   useEffect(() => {
+    if (done) return;
+
     const onFrames = (event: Event) => {
       setProgress((event as CustomEvent<HeroFrameProgress>).detail);
     };
@@ -35,16 +44,20 @@ export function Preloader() {
       window.removeEventListener(FRAME_PROGRESS_EVENT, onFrames);
       clearTimeout(hardStop);
     };
-  }, []);
+  }, [done]);
 
   const ready = progress.firstFrameReady && progress.loaded >= READY_TARGET;
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || done) return;
     // Hold the finished state briefly so the counter is readable.
     const timer = setTimeout(() => setDone(true), reduced ? 0 : 320);
     return () => clearTimeout(timer);
-  }, [ready, reduced]);
+  }, [ready, reduced, done]);
+
+  useEffect(() => {
+    if (done) curtainLifted = true;
+  }, [done]);
 
   // Hold the page still until the curtain lifts.
   useScrollLock(!done);

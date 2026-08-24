@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { profile, socialLinks } from "@/lib/profile";
-import { sections } from "@/lib/site-content";
+import { HOME_ROUTE, isRouteActive, navRoutes } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-import { useActiveSection } from "@/hooks/use-active-section";
-import { useScrollTo } from "@/hooks/use-scroll-to";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { useScroll } from "@/components/scroll-manager";
@@ -15,7 +15,16 @@ import { ThemeToggle } from "@/components/navigation/theme-toggle";
 
 const NAV_HEIGHT = 64;
 
+/**
+ * The site header. One instance, mounted by the layout, shared by every route.
+ *
+ * Every destination is a real `<Link>` to a real route — same tab, client-side
+ * transition, working back/forward. Nothing here scrolls to an anchor.
+ */
 export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
+  const pathname = usePathname();
+  const isHome = pathname === HOME_ROUTE;
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [overHero, setOverHero] = useState(true);
   const [scrolled, setScrolled] = useState(false);
@@ -25,15 +34,18 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   const { subscribe } = useScroll();
-  const scrollTo = useScrollTo();
   const lenis = useLenis();
   const reduced = useReducedMotion();
 
-  const sectionIds = useMemo(() => sections.map((section) => section.id), []);
-  const active = useActiveSection(sectionIds);
+  // Close the overlay whenever a navigation lands.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   // The nav sits on top of the hero artwork for the whole frame sequence, so
-  // its palette has to flip once the hero has scrolled past.
+  // its palette has to flip once the hero has scrolled past. Only the home
+  // route has a hero — elsewhere the measurement is zero and the header keeps
+  // its normal ink.
   useEffect(() => {
     const measure = () => {
       heroHeightRef.current = document.getElementById("hero")?.offsetHeight ?? 0;
@@ -42,7 +54,7 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
     measure();
     window.addEventListener("resize", measure, { passive: true });
     return () => window.removeEventListener("resize", measure);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     return subscribe((state) => {
@@ -80,12 +92,12 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
     };
   }, [menuOpen, lenis]);
 
-  // CSS hides the overlay from `lg` up, so widening the window while it is open
+  // CSS hides the overlay from `xl` up, so widening the window while it is open
   // would leave the page locked with no visible way to close it.
   useEffect(() => {
     if (!menuOpen) return;
 
-    const query = window.matchMedia("(min-width: 1024px)");
+    const query = window.matchMedia("(min-width: 1280px)");
     const close = () => {
       if (query.matches) setMenuOpen(false);
     };
@@ -95,32 +107,10 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
     return () => query.removeEventListener("change", close);
   }, [menuOpen]);
 
-  // Jumps requested from the mobile index. The scroll cannot run inside the
-  // click handler — the page is still locked at that point and the browser
-  // discards it — so it waits for the commit that releases the lock.
-  const pendingRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (menuOpen) return;
-
-    const pending = pendingRef.current;
-    if (!pending) return;
-
-    pendingRef.current = null;
-    scrollTo(pending);
-  }, [menuOpen, scrollTo]);
-
-  const go = (id: string) => {
-    if (menuOpen) {
-      pendingRef.current = id;
-      setMenuOpen(false);
-      return;
-    }
-
-    scrollTo(id);
-  };
-
-  const onMedia = overHero && !menuOpen;
+  const onMedia = isHome && overHero && !menuOpen;
+  // Off the home route there is no artwork under the header, so it carries its
+  // surface from the start rather than waiting for a scroll.
+  const solid = !onMedia && (scrolled || !isHome);
 
   return (
     <>
@@ -128,38 +118,56 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
         className={cn(
           "fixed inset-x-0 top-0 z-nav transition-colors duration-500",
           onMedia ? "text-[#f5f3ee]" : "text-fg",
-          !onMedia && scrolled ? "border-b border-line bg-bg/85 backdrop-blur-md" : "border-b border-transparent"
+          solid
+            ? "border-b border-line bg-bg/85 backdrop-blur-md"
+            : "border-b border-transparent"
         )}
       >
         <div className="shell flex h-16 items-center justify-between gap-6">
-          {/* Monogram */}
-          <button
-            type="button"
-            onClick={() => go("top")}
+          {/* Monogram — home is a route like any other. */}
+          <Link
+            href={HOME_ROUTE}
             className="meta flex items-baseline gap-1 tracking-[0.22em] transition-opacity hover:opacity-70"
-            aria-label={`${profile.name} — back to top`}
+            aria-label={`${profile.name} — home`}
+            aria-current={isHome ? "page" : undefined}
           >
             HM
             <span aria-hidden className="text-accent">
               .
             </span>
-          </button>
+          </Link>
 
           {/* Index */}
-          <nav aria-label="Sections" className="hidden items-center gap-7 lg:flex">
-            <span className="meta-sm opacity-40">Index</span>
-            {sections.map((section) => {
-              const isActive = active === section.id;
+          <nav aria-label="Primary" className="hidden items-center gap-5 xl:flex">
+            <Link
+              href={HOME_ROUTE}
+              aria-current={isHome ? "page" : undefined}
+              className="meta group flex items-baseline gap-1.5 whitespace-nowrap"
+            >
+              <span className={cn("transition-colors", isHome ? "text-accent" : "opacity-40")}>
+                00
+              </span>
+              <span
+                className={cn(
+                  "transition-opacity",
+                  isHome ? "opacity-100" : "opacity-60 group-hover:opacity-100"
+                )}
+              >
+                Home
+              </span>
+            </Link>
+
+            {navRoutes.map((route) => {
+              const isActive = isRouteActive(pathname, route.href);
               return (
-                <button
-                  key={section.id}
-                  type="button"
-                  onClick={() => go(section.id)}
-                  aria-current={isActive ? "true" : undefined}
-                  className="meta group flex items-baseline gap-1.5"
+                <Link
+                  key={route.href}
+                  href={route.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className="meta group flex items-baseline gap-1.5 whitespace-nowrap"
                 >
                   <span className={cn("transition-colors", isActive ? "text-accent" : "opacity-40")}>
-                    {section.index}
+                    {route.index}
                   </span>
                   <span
                     className={cn(
@@ -167,9 +175,9 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
                       isActive ? "opacity-100" : "opacity-60 group-hover:opacity-100"
                     )}
                   >
-                    {section.label}
+                    {route.label}
                   </span>
-                </button>
+                </Link>
               );
             })}
           </nav>
@@ -189,11 +197,11 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
             <button
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
-              className="meta -mr-1 px-1 py-2 lg:hidden"
+              className="meta -mr-1 px-1 py-2 xl:hidden"
               aria-expanded={menuOpen}
-              aria-controls="section-index"
+              aria-controls="site-index"
             >
-              {menuOpen ? "Close" : "Index"}
+              {menuOpen ? "Close" : "Menu"}
             </button>
           </div>
         </div>
@@ -211,51 +219,59 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            id="section-index"
+            id="site-index"
             ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Section index"
-            className="fixed inset-0 z-modal flex flex-col bg-bg lg:hidden"
+            aria-label="Site index"
+            className="fixed inset-0 z-modal flex flex-col overflow-y-auto bg-bg xl:hidden"
             initial={reduced ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
             animate={reduced ? { opacity: 1 } : { clipPath: "inset(0 0 0% 0)" }}
             exit={reduced ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: reduced ? 0.15 : 0.55, ease: [0.16, 1, 0.3, 1] }}
           >
             <div className="shell flex h-16 shrink-0 items-center justify-between">
-              <span className="meta">HM<span className="text-accent">.</span></span>
+              <span className="meta">
+                HM<span className="text-accent">.</span>
+              </span>
               <button type="button" onClick={() => setMenuOpen(false)} className="meta px-1 py-2">
                 Close
               </button>
             </div>
 
-            <nav aria-label="Sections" className="shell flex flex-1 flex-col justify-center">
-              {sections.map((section) => (
-                <button
-                  key={section.id}
-                  type="button"
-                  onClick={() => go(section.id)}
-                  className="group flex items-baseline gap-4 border-b border-line-soft py-4 text-left"
-                >
-                  <span className="meta-sm w-6 shrink-0 text-accent">{section.index}</span>
-                  <span className="display text-[clamp(2rem,10vw,3.25rem)] text-fg">
-                    {section.label}
-                  </span>
-                  <span
-                    aria-hidden
-                    className="ml-auto self-center text-faint transition-transform group-hover:translate-x-1"
+            <nav aria-label="Primary" className="shell flex flex-1 flex-col justify-center py-6">
+              {[{ index: "00", label: "Home", href: HOME_ROUTE }, ...navRoutes].map((route) => {
+                const isActive = isRouteActive(pathname, route.href);
+                return (
+                  <Link
+                    key={route.href}
+                    href={route.href}
+                    onClick={() => setMenuOpen(false)}
+                    aria-current={isActive ? "page" : undefined}
+                    className="group flex items-baseline gap-4 border-b border-line-soft py-3 text-left"
                   >
-                    →
-                  </span>
-                </button>
-              ))}
+                    <span className="meta-sm w-6 shrink-0 text-accent">{route.index}</span>
+                    <span
+                      className={cn(
+                        "display text-[clamp(1.75rem,8.5vw,3rem)]",
+                        isActive ? "text-accent" : "text-fg"
+                      )}
+                    >
+                      {route.label}
+                    </span>
+                    <span
+                      aria-hidden
+                      className="ml-auto self-center text-faint transition-transform group-hover:translate-x-1"
+                    >
+                      →
+                    </span>
+                  </Link>
+                );
+              })}
             </nav>
 
             <div className="shell shrink-0 space-y-4 pb-10 pt-6">
-              <a
-                href={`mailto:${profile.email}`}
-                className="meta block text-fg"
-              >
+              <a href={`mailto:${profile.email}`} className="meta block text-fg">
                 <span className="link-swipe">{profile.email}</span>
               </a>
               <div className="flex flex-wrap gap-x-5 gap-y-2">

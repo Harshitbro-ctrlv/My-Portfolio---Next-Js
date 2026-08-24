@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { navRoutes } from "@/lib/navigation";
 
 export default function NotFound() {
   return (
-    <main className="grid min-h-svh place-items-center px-6">
+    /* A section rather than a <main> — SiteShell already provides the page's
+       single <main id="main-content"> landmark. */
+    <section className="grid min-h-svh place-items-center px-6">
       <div className="w-full max-w-xl">
         <p className="meta text-accent">Error / 404</p>
 
@@ -15,18 +18,21 @@ export default function NotFound() {
           Everything else is still where it was.
         </p>
 
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-line pt-6">
+        <nav aria-label="Site pages" className="mt-10 border-t border-line pt-6">
           <Link href="/" className="meta link-swipe text-fg">
-            Back to index →
+            Back to home →
           </Link>
-          <Link href="/#work" className="meta link-swipe text-muted">
-            Selected work →
-          </Link>
-          <Link href="/#contact" className="meta link-swipe text-muted">
-            Contact →
-          </Link>
-        </div>
+          <ul className="mt-6 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+            {navRoutes.map((route) => (
+              <li key={route.href}>
+                <Link href={route.href} className="meta-sm link-swipe text-muted">
+                  <span className="text-faint">{route.index}</span> {route.label} →
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
-    </main>
+    </section>
   );
 }

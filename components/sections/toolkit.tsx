@@ -5,15 +5,23 @@ import { primaryStack, supportingTools } from "@/lib/site-content";
 import { Reveal, SectionHeader } from "@/components/ui/motion";
 import { cn } from "@/lib/utils";
 
+/** The `/skills` page body. Owns the page's `<h1>`. */
 export function Toolkit() {
   const [active, setActive] = useState(0);
 
   return (
     <section id="toolkit" className="section relative">
       <div className="shell">
-        <SectionHeader index="02" label="Toolkit" meta="What I reach for" />
+        <SectionHeader index="03" label="Skills" meta="What I reach for" />
 
-        <div className="mt-10 grid gap-x-10 gap-y-12 md:mt-16 md:grid-cols-12">
+        <Reveal className="mt-10 sm:mt-14">
+          <h1 className="display max-w-[24ch] text-[clamp(2.1rem,6.4vw,4.5rem)] text-fg">
+            Six things I build with, and{" "}
+            <span className="display-italic text-accent">what for</span>.
+          </h1>
+        </Reveal>
+
+        <div className="mt-14 grid gap-x-10 gap-y-12 md:mt-20 md:grid-cols-12">
           {/* Primary stack — the six things I actually build with. */}
           <div className="md:col-span-7">
             <p className="meta text-faint">Primary stack</p>

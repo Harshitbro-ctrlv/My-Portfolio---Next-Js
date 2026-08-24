@@ -14,8 +14,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Home } from "lucide-react";
 import { profile } from "@/lib/profile";
-import { sections } from "@/lib/site-content";
+import { HOME_ROUTE, navRoutes } from "@/lib/navigation";
 import { useTheme } from "@/components/theme-provider";
 import { useScrollTo } from "@/hooks/use-scroll-to";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
@@ -45,18 +47,27 @@ export function CommandPalette({
   const dialogRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
   const scrollTo = useScrollTo();
+  const router = useRouter();
   const reduced = useReducedMotion();
 
   const isDark = theme === "dark";
 
   const commands: Command[] = useMemo(
     () => [
-      ...sections.map((section) => ({
-        id: section.id,
+      {
+        id: "home",
         category: "Navigate" as const,
-        label: section.label,
-        sublabel: `${section.index} — #${section.id}`,
-        action: () => scrollTo(section.id),
+        label: "Home",
+        sublabel: "00 — /",
+        icon: Home,
+        action: () => router.push(HOME_ROUTE),
+      },
+      ...navRoutes.map((route) => ({
+        id: route.href,
+        category: "Navigate" as const,
+        label: route.label,
+        sublabel: `${route.index} — ${route.href}`,
+        action: () => router.push(route.href),
       })),
       {
         id: "github",
@@ -106,12 +117,12 @@ export function CommandPalette({
         id: "top",
         category: "Actions",
         label: "Back to top",
-        sublabel: "Hero",
+        sublabel: "Scroll",
         icon: ArrowUp,
         action: () => scrollTo("top"),
       },
     ],
-    [isDark, scrollTo, toggleTheme]
+    [isDark, scrollTo, toggleTheme, router]
   );
 
   const filtered = useMemo(() => {

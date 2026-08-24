@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { profile } from "@/lib/profile";
 import {
   FRAME_COUNT,
@@ -439,10 +440,10 @@ export function Hero() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a href="#work" className="btn-on-media">
+                <Link href="/projects" className="btn-on-media" data-cursor-label="View">
                   Selected work
                   <span aria-hidden className="text-[1.1em] leading-none">↓</span>
-                </a>
+                </Link>
                 <a
                   href={`mailto:${profile.email}`}
                   className="meta text-[#f5f3ee]/70 transition-colors hover:text-[#f5f3ee]"

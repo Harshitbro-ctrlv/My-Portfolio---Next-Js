@@ -94,31 +94,45 @@ export const projects: Project[] = [
   }
 ];
 
+/**
+ * Certifications, as recorded on the profile.
+ *
+ * `skills` is the subject the certificate itself names — nothing inferred
+ * beyond it. `credentialId`, `url` and `image` are deliberately absent: no
+ * credential IDs, verification links or certificate scans were available for
+ * these, and the certificates page states that rather than filling the gap
+ * with placeholder artwork. Drop a real scan into `public/certificates/` and
+ * set `image` + `imageAlt` and the card picks it up with no other change.
+ */
 export const certifications: Certification[] = [
   {
     title: "Generative AI and ChatGPT",
     issuer: "GeeksforGeeks",
-    period: "May 2025"
+    period: "May 2025",
+    skills: ["Generative AI", "ChatGPT"]
   },
   {
     title: "Introduction to Blockchain Technology and Application",
     issuer: "National PG College",
-    period: "Nov 2025"
+    period: "Nov 2025",
+    skills: ["Blockchain"]
   },
   {
     title: "JavaScript Fundamentals",
     issuer: "Kodbud — Web Development Internship",
-    period: "2024"
+    period: "2024",
+    skills: ["JavaScript"]
   },
   {
     title: "Python Programming",
     issuer: "National PG College",
-    period: "2024"
+    period: "2024",
+    skills: ["Python"]
   }
 ];
 
 /* Last-known snapshot, rendered on the server and while `/api/leetcode` is in
-   flight. The live route is the source of truth — see `components/sections/lab.tsx`. */
+   flight. The live route is the source of truth — see `components/sections/leetcode.tsx`. */
 export const leetcodeStats = {
   username: "mish123_harshit",
   profileUrl: "https://leetcode.com/u/mish123_harshit/",

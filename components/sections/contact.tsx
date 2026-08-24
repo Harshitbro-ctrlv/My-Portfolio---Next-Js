@@ -46,10 +46,10 @@ export function Contact() {
   return (
     <section id="contact" className="section relative pb-24 md:pb-32">
       <div className="shell">
-        <SectionHeader index="06" label="Contact" meta="IST — UTC+5:30" />
+        <SectionHeader index="07" label="Contact" meta="IST — UTC+5:30" />
 
         <LineReveal
-          as="h2"
+          as="h1"
           className="display mt-10 text-[clamp(2.1rem,9.5vw,7.5rem)] text-fg sm:mt-14"
           lines={[
             <>Let&rsquo;s build</>,

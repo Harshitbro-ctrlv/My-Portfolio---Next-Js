@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { profile, projects } from "@/lib/profile";
 import { absoluteUrl } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SiteShell } from "@/components/site-shell";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
@@ -124,7 +125,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${displaySerif.variable} font-sans antialiased`}
       >
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {/* The shell holds the persistent chrome; `app/template.tsx` inside
+              it crossfades the page body on each navigation. */}
+          <SiteShell>{children}</SiteShell>
+        </ThemeProvider>
         <Analytics />
         <SpeedInsights />
       </body>

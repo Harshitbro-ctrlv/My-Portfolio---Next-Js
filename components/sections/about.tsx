@@ -5,16 +5,17 @@ import { profile } from "@/lib/profile";
 import { about } from "@/lib/site-content";
 import { LineReveal, Reveal, SectionHeader } from "@/components/ui/motion";
 
+/** The `/about` page body. Owns the page's `<h1>`. */
 export function About() {
   return (
     <section id="about" className="section relative">
       <div className="shell">
         <SectionHeader index="01" label="About" meta="Lucknow, IN" />
 
-        {/* The statement carries the section — set in the display face, broken
+        {/* The statement carries the page — set in the display face, broken
             by hand so the line endings are intentional at every width. */}
         <LineReveal
-          as="h2"
+          as="h1"
           className="display mt-10 max-w-[22ch] text-[clamp(2.1rem,7.2vw,5.25rem)] text-fg sm:mt-14 md:max-w-[26ch]"
           lines={[
             <>I build web applications</>,
