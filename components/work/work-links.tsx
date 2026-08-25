@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { WorkItem } from "@/lib/site-content";
 import { cn } from "@/lib/utils";
+import { ArrowUpRight } from "@/components/ui/arrow-up-right";
 
 /** Only ever renders links that actually resolve — no placeholder demos. */
 export function WorkLinks({ item, className }: { item: WorkItem; className?: string }) {
@@ -19,9 +20,10 @@ export function WorkLinks({ item, className }: { item: WorkItem; className?: str
           target="_blank"
           rel="noopener noreferrer"
           data-cursor-label="Open"
-          className="meta link-swipe text-muted"
+          className="meta link-swipe inline-flex items-center gap-1 text-muted"
         >
-          Live site ↗
+          Live site
+          <ArrowUpRight />
         </a>
       ) : null}
       <a
@@ -29,10 +31,11 @@ export function WorkLinks({ item, className }: { item: WorkItem; className?: str
         target="_blank"
         rel="noopener noreferrer"
         data-cursor-label="Code"
-        className="meta link-swipe text-muted"
-      >
-        Source ↗
-      </a>
+          className="meta link-swipe inline-flex items-center gap-1 text-muted"
+        >
+          Source
+          <ArrowUpRight />
+        </a>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { absoluteUrl } from "@/lib/utils";
 import { workItems, workBySlug } from "@/lib/site-content";
+import { ArrowUpRight } from "@/components/ui/arrow-up-right";
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
@@ -95,18 +96,20 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                     href={item.live}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="meta link-swipe text-fg"
+                    className="meta link-swipe inline-flex items-center gap-1 text-fg"
                   >
-                    Live site ↗
+                    Live site
+                    <ArrowUpRight />
                   </a>
                 ) : null}
                 <a
                   href={item.repo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="meta link-swipe text-muted"
+                  className="meta link-swipe inline-flex items-center gap-1 text-muted"
                 >
-                  Source ↗
+                  Source
+                  <ArrowUpRight />
                 </a>
               </dd>
             </div>

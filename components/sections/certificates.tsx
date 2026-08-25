@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { certificationItems } from "@/lib/site-content";
 import type { Certification } from "@/types/profile";
 import { Reveal, SectionHeader } from "@/components/ui/motion";
+import { ArrowUpRight } from "@/components/ui/arrow-up-right";
 
 /**
  * The `/certificates` page.
@@ -118,9 +119,10 @@ function CertificateCard({ cert, onView }: { cert: Certification; onView: () => 
               target="_blank"
               rel="noopener noreferrer"
               data-cursor-label="Verify"
-              className="meta link-swipe text-fg"
+              className="meta link-swipe inline-flex items-center gap-1 text-fg"
             >
-              Verify credential ↗
+              Verify credential
+              <ArrowUpRight />
             </a>
           ) : (
             <p className="meta-sm text-faint">No public verification link</p>

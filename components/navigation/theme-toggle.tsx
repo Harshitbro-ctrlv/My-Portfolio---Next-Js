@@ -13,7 +13,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       onClick={toggleTheme}
       disabled={!mounted}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className={cn("group inline-flex items-center gap-2.5 py-1.5", className)}
+      className={cn("group inline-flex items-center gap-4 py-1.5", className)}
     >
       {/* A track and a knob in currentColor — no chrome, reads as a state. */}
       <span aria-hidden className="relative block h-3 w-[26px]">

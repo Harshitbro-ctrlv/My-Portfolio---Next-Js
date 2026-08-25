@@ -28,7 +28,7 @@ export const experience: TimelineItem[] = [
   {
     title: "Web Development Intern",
     organization: "Kodbud",
-    period: "2024 - Present",
+    period: "2025 - 2025",
     description:
       "Working as a web development intern, building and maintaining web applications using JavaScript and modern frontend technologies. Collaborating with the team to deliver clean, responsive UI components.",
     tags: ["JavaScript", "React", "Frontend Development"]

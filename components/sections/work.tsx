@@ -1,6 +1,7 @@
 import { moreProjects, workItems } from "@/lib/site-content";
 import { profile } from "@/lib/profile";
 import { Reveal } from "@/components/ui/motion";
+import { ArrowUpRight } from "@/components/ui/arrow-up-right";
 import { WorkFeatured } from "@/components/work/work-featured";
 import { WorkOffset } from "@/components/work/work-offset";
 import { WorkSplit } from "@/components/work/work-split";
@@ -68,9 +69,9 @@ export function Work() {
                   </span>
                   <span
                     aria-hidden
-                    className="meta-sm text-faint transition-transform group-hover:translate-x-1"
+                    className="text-faint transition-transform group-hover:translate-x-1"
                   >
-                    ↗
+                    <ArrowUpRight className="h-3 w-3" />
                   </span>
                 </a>
               </li>
@@ -82,9 +83,10 @@ export function Work() {
             target="_blank"
             rel="noopener noreferrer"
             data-cursor-label="Open"
-            className="meta link-swipe mt-8 inline-block text-fg"
+            className="meta link-swipe mt-8 inline-flex items-center gap-1.5 text-fg"
           >
-            All repositories on GitHub ↗
+            All repositories on GitHub
+            <ArrowUpRight />
           </a>
         </Reveal>
       </div>

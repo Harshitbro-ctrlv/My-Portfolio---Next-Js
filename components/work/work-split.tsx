@@ -5,6 +5,7 @@ import { LineReveal, Reveal } from "@/components/ui/motion";
 import { CasePanels } from "@/components/work/case-panels";
 import { WorkPlate } from "@/components/work/work-plate";
 import { WorkLinks, WorkMeta } from "@/components/work/work-links";
+import { ArrowUpRight } from "@/components/ui/arrow-up-right";
 
 /**
  * 03 — square plate on the right, copy on the left, and the title set last so
@@ -49,7 +50,10 @@ export function WorkSplit({ item }: { item: WorkItem }) {
           />
           <div aria-hidden className="plate-caption">
             <p className="meta">{item.technologies.slice(0, 3).join(" · ")}</p>
-            <p className="meta-sm shrink-0">View ↗</p>
+            <p className="meta-sm inline-flex shrink-0 items-center gap-1">
+              View
+              <ArrowUpRight />
+            </p>
           </div>
         </a>
       </div>

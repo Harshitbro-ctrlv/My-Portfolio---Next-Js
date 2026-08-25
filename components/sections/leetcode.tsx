@@ -2,6 +2,7 @@
 
 import { focusAreas, labNote } from "@/lib/site-content";
 import { Reveal, SectionHeader } from "@/components/ui/motion";
+import { ArrowUpRight } from "@/components/ui/arrow-up-right";
 import { useLeetcodeStats } from "@/hooks/use-leetcode-stats";
 
 /**
@@ -49,9 +50,10 @@ export function LeetCode() {
               target="_blank"
               rel="noopener noreferrer"
               data-cursor-label="Open"
-              className="meta link-swipe text-fg"
+              className="meta link-swipe inline-flex items-center gap-1 text-fg"
             >
-              @{stats.username} ↗
+              @{stats.username}
+              <ArrowUpRight />
             </a>
           </Reveal>
         </div>
@@ -152,9 +154,10 @@ export function LeetCode() {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor-label="Open"
-                className="meta link-swipe mt-8 inline-block text-fg"
+                className="meta link-swipe mt-8 inline-flex items-center gap-1.5 text-fg"
               >
-                Full profile on LeetCode ↗
+                Full profile on LeetCode
+                <ArrowUpRight />
               </a>
             </Reveal>
           </div>

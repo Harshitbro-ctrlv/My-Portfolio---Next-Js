@@ -5,6 +5,7 @@ import { LineReveal, Reveal } from "@/components/ui/motion";
 import { CasePanels } from "@/components/work/case-panels";
 import { WorkPlate } from "@/components/work/work-plate";
 import { WorkLinks, WorkMeta } from "@/components/work/work-links";
+import { ArrowUpRight } from "@/components/ui/arrow-up-right";
 
 /**
  * 01 — the anchor project. Full measure, widescreen plate, everything else
@@ -49,7 +50,10 @@ export function WorkFeatured({ item }: { item: WorkItem }) {
           />
           <div aria-hidden className="plate-caption">
             <p className="meta">{item.category}</p>
-            <p className="meta-sm shrink-0">View ↗</p>
+            <p className="meta-sm inline-flex shrink-0 items-center gap-1">
+              View
+              <ArrowUpRight />
+            </p>
           </div>
         </div>
       </a>

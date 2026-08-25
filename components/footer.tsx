@@ -5,6 +5,7 @@ import { profile } from "@/lib/profile";
 import { footerMeta, contactLinks } from "@/lib/site-content";
 import { HOME_ROUTE, navRoutes } from "@/lib/navigation";
 import { useScrollTo } from "@/hooks/use-scroll-to";
+import { ArrowUpRight } from "@/components/ui/arrow-up-right";
 
 /**
  * Global footer, mounted once in `SiteShell`.
@@ -60,9 +61,10 @@ export function Footer() {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="meta-sm link-swipe text-fg-soft"
+                    className="meta-sm link-swipe inline-flex items-center gap-1 text-fg-soft"
                   >
-                    {link.label} ↗
+                    {link.label}
+                    <ArrowUpRight />
                   </a>
                 </li>
               ))}

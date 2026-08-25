@@ -411,6 +411,25 @@
   will-change: opacity, transform;
 }
 
+/* Short viewports: the lede is bottom-aligned, so when the content is taller
+   than the viewport it overflows upward under the fixed header. Scale the
+   display type down by viewport height before it can collide with the nav. */
+@media (max-height: 840px) {
+  .hero-lede .display {
+    font-size: clamp(2.75rem, 13vh, 7.5rem);
+  }
+}
+
+@media (max-height: 700px) {
+  .hero-lede .display {
+    font-size: clamp(2.25rem, 10vh, 5rem);
+  }
+
+  .hero-lede .display-italic {
+    font-size: clamp(1.1rem, 2.8vh, 1.9rem);
+  }
+}
+
 /* Corner telemetry persists much longer — it is the instrument panel. */
 .hero-telemetry {
   opacity: clamp(0, calc(1 - (max(var(--hero-progress, 0) - 0.86, 0) / 0.1)), 1);

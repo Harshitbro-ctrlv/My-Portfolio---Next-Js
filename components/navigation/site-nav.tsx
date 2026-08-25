@@ -12,6 +12,7 @@ import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { useScroll } from "@/components/scroll-manager";
 import { useLenis } from "@/components/lenis-context";
 import { ThemeToggle } from "@/components/navigation/theme-toggle";
+import { ArrowUpRight } from "@/components/ui/arrow-up-right";
 
 const NAV_HEIGHT = 64;
 
@@ -281,18 +282,20 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="meta-sm text-muted"
+                    className="meta-sm inline-flex items-center gap-1 text-muted"
                   >
-                    {link.label} ↗
+                    {link.label}
+                    <ArrowUpRight />
                   </a>
                 ))}
                 <a
                   href={profile.resume}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="meta-sm text-muted"
+                  className="meta-sm inline-flex items-center gap-1 text-muted"
                 >
-                  Résumé ↗
+                  Résumé
+                  <ArrowUpRight />
                 </a>
               </div>
             </div>
