@@ -17,8 +17,8 @@ export function HomeIntro() {
           as="h2"
           className="display mt-10 max-w-[22ch] text-[clamp(2.1rem,7.2vw,5.25rem)] text-fg sm:mt-14 md:max-w-[26ch]"
           lines={[
-            <>I build web applications</>,
-            <>end to end — interface,</>,
+            <> I build web applications </>,
+            <> end to end — interface, </>,
             <>
               API and <span className="display-italic text-accent">data model</span>.
             </>,

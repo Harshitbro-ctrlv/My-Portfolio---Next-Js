@@ -235,6 +235,7 @@ export const workItems: WorkItem[] = [
     image: vega.image,
     technologies: vega.technologies,
     repo: repoOf(vega),
+    live: vega.demo,
     layout: "split",
     panels: [
       {

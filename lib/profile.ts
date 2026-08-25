@@ -36,7 +36,7 @@ export const experience: TimelineItem[] = [
   {
     title: "MERN Stack Learner",
     organization: "Self-Directed / Personal Projects",
-    period: "2023 - Present",
+    period: "2024 - Present",
     description:
       "Actively learning and building MERN stack applications — from REST API design with Express and MongoDB, to building full React frontends with state management and authentication flows.",
     tags: ["MongoDB", "Express.js", "React", "Node.js"]
@@ -47,10 +47,10 @@ export const education: TimelineItem[] = [
   {
     title: "Bachelor of Computer Applications (BCA)",
     organization: "National PG College, Lucknow",
-    period: "2023 - 2026",
+    period: "2024 - Present",
     description:
       "Studying core computer science subjects including programming, data structures, web development, databases, and software engineering principles.",
-    tags: ["Computer Science", "Web Development", "DSA", "Python"]
+    tags: ["Full Stack Development", "DSA", "Python","Javascript","React","Node.js","MongoDB","Express.js","C/C++","JAVA","C#","Software Engineering","Software Testing"]
   },
   {
     title: "Affiliated with Edunet Foundation",
@@ -58,7 +58,7 @@ export const education: TimelineItem[] = [
     period: "2024",
     description:
       "Participated in Edunet Foundation programs focused on emerging technologies including AI, Blockchain, and industry-ready development skills.",
-    tags: ["AI", "Blockchain", "Industry Skills"]
+    tags: ["AI", "Machine Learning","CNN", "Industry Skills"]
   }
 ];
 
@@ -68,7 +68,7 @@ export const projects: Project[] = [
     title: "My Portfolio Website",
     description:
       "This site. A scroll-driven 270-frame canvas sequence in the hero, an editorial layout, a designed light and dark mode, and a validated contact route — built on the Next.js App Router.",
-    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80",
+    image: "/projects_Images/Harshit_Portfolio.png",
     technologies: ["Next.js", "TypeScript", "React", "Tailwind CSS", "Framer Motion", "Canvas 2D"],
     github: "https://github.com/Harshitbro-ctrlv/My-Portfolio---Next-Js",
     demo: "https://harshit-mishra-delta.vercel.app"
@@ -78,7 +78,7 @@ export const projects: Project[] = [
     title: "Pulse — Simple Music App",
     description:
       "A music streaming app split into two deployables: an Express and MongoDB API with listener/artist auth and ImageKit-backed uploads, and a React and Vite client with its own audio player.",
-    image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80",
+    image: "/projects_Images/Pulse.png",
     technologies: ["React", "Vite", "Express", "MongoDB", "Mongoose", "ImageKit"],
     github: "https://github.com/Harshitbro-ctrlv/Simple_Music_WebApp",
     demo: "https://frontend-chi-beryl-91.vercel.app"
@@ -88,9 +88,10 @@ export const projects: Project[] = [
     title: "React Code Explainer — powered by Groq",
     description:
       "Vega: paste a snippet, choose a depth, get a structured explanation back. React on the front, an Express proxy holding the Groq key on the back, so it never reaches the browser.",
-    image: "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?auto=format&fit=crop&w=1200&q=80",
+    image: "/projects_Images/Vega_Code.png",
     technologies: ["React", "Vite", "Express", "Groq API", "Llama 3.3 70B"],
-    github: "https://github.com/Harshitbro-ctrlv/Vega-Code"
+    github: "https://github.com/Harshitbro-ctrlv/Vega-Code",
+    demo: "https://vega-code.onrender.com"
   }
 ];
 
