@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   openGraph: {
     title: "LeetCode | Harshit Mishra",
     description: "Problem solving as a practice — C++ and Python, worked through problem by problem.",
-    url: "/leetcode",
-  },
+    url: "/leetcode"
+  }
 };
 
 export default function LeetCodePage() {

@@ -22,14 +22,14 @@ export function About() {
             <>end to end — interface,</>,
             <>
               API and <span className="display-italic text-accent">data model</span>.
-            </>,
+            </>
           ]}
         />
 
         <div className="mt-14 grid gap-12 md:mt-20 md:grid-cols-12 md:gap-x-10">
           {/* Portrait — grayscale until hover, same treatment as the work plates. */}
           <Reveal className="group md:col-span-5 lg:col-span-4">
-            <div className="plate aspect-[4/5] w-full max-w-[22rem] md:max-w-none">
+            <div className="plate rounded-2xl overflow-hidden border border-glass-border shadow-glass aspect-[4/5] w-full max-w-[22rem] md:max-w-none">
               <Image
                 src={profile.avatar}
                 alt={`${profile.name}, full-stack developer`}
@@ -57,23 +57,22 @@ export function About() {
               </div>
             </Reveal>
 
-            {/* Currently — a status readout rather than a list of adjectives. */}
+            {/* Currently — a status readout in a glass card */}
             <Reveal delay={0.1} className="mt-12">
-              <p className="meta flex items-center gap-2 text-faint">
-                <span aria-hidden className="status-dot inline-block h-1 w-1 rounded-full bg-accent" />
-                Currently
-              </p>
-              <dl className="mt-4">
-                {about.now.map((entry) => (
-                  <div
-                    key={entry.key}
-                    className="grid grid-cols-[5.5rem_1fr] gap-x-4 border-t border-line-soft py-3.5 sm:grid-cols-[7rem_1fr]"
-                  >
-                    <dt className="meta-sm pt-[0.2rem] text-accent">{entry.key}</dt>
-                    <dd className="text-sm leading-relaxed text-fg-soft">{entry.value}</dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="glass-card rounded-2xl p-6 sm:p-7 border border-glass-border">
+                <p className="meta flex items-center gap-2 text-faint">
+                  <span aria-hidden className="status-dot inline-block h-1.5 w-1.5 rounded-full bg-accent" />
+                  Currently
+                </p>
+                <dl className="mt-4 divide-y divide-glass-border-subtle">
+                  {about.now.map((entry) => (
+                    <div key={entry.key} className="grid grid-cols-[5.5rem_1fr] gap-x-4 py-3.5 sm:grid-cols-[7rem_1fr]">
+                      <dt className="meta-sm pt-[0.2rem] text-accent">{entry.key}</dt>
+                      <dd className="text-sm leading-relaxed text-fg-soft">{entry.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </Reveal>
           </div>
         </div>

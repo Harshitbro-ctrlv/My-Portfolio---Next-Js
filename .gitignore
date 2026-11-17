@@ -26,6 +26,15 @@ pnpm-debug.log*
 # debugging
 .vscode/
 
+# AI agent local configs
+.agent/
+.agents/
+.claude/
+.codex/
+.gemini/
+.impeccable/config.local.json
+.impeccable/live/sessions/
+
 # log files
 logs/
 *.log

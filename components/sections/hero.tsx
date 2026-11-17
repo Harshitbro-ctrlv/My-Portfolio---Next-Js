@@ -3,12 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { profile } from "@/lib/profile";
-import {
-  FRAME_COUNT,
-  framePath,
-  getFrameProgress,
-  publishFrameProgress,
-} from "@/lib/hero-frames";
+import { FRAME_COUNT, framePath, getFrameProgress, publishFrameProgress } from "@/lib/hero-frames";
 
 const FRAME_LOAD_CONCURRENCY_DESKTOP = 6;
 const FRAME_LOAD_CONCURRENCY_MOBILE = 4;
@@ -69,9 +64,7 @@ export function Hero() {
     // Detect mobile / low-power devices once — they get a lighter render path.
     const isMobile = window.matchMedia("(max-width: 768px)").matches;
     const dprCap = isMobile ? MAX_DEVICE_PIXEL_RATIO_MOBILE : MAX_DEVICE_PIXEL_RATIO;
-    const loadConcurrency = isMobile
-      ? FRAME_LOAD_CONCURRENCY_MOBILE
-      : FRAME_LOAD_CONCURRENCY_DESKTOP;
+    const loadConcurrency = isMobile ? FRAME_LOAD_CONCURRENCY_MOBILE : FRAME_LOAD_CONCURRENCY_DESKTOP;
     const smoothing = isMobile ? SMOOTHING_FACTOR_MOBILE : SMOOTHING_FACTOR_DESKTOP;
 
     // Cached layout measurements — the scroll handler must never touch layout.
@@ -95,7 +88,7 @@ export function Hero() {
         publishFrameProgress({
           loaded: loadedFramesRef.current,
           total: FRAME_COUNT,
-          firstFrameReady: firstFrameReady || getFrameProgress().firstFrameReady,
+          firstFrameReady: firstFrameReady || getFrameProgress().firstFrameReady
         });
       });
     };
@@ -183,9 +176,8 @@ export function Hero() {
 
     const drawFrame = (frameIndex: number, force = false) => {
       const requestedImage = imagesRef.current[frameIndex];
-      const image = requestedImage?.complete && requestedImage.naturalWidth > 0
-        ? requestedImage
-        : lastDrawableImageRef.current;
+      const image =
+        requestedImage?.complete && requestedImage.naturalWidth > 0 ? requestedImage : lastDrawableImageRef.current;
 
       if (!image || !image.complete || image.naturalWidth === 0) return;
       if (!force && frameIndex === drawnFrameRef.current && image === lastDrawableImageRef.current) return;
@@ -283,11 +275,7 @@ export function Hero() {
       const progress = clamp(currentScroll / cachedScrollableDistance, 0, 1);
 
       section.style.setProperty("--hero-progress", String(progress));
-      targetFrameRef.current = clamp(
-        Math.round(progress * (FRAME_COUNT - 1)),
-        0,
-        FRAME_COUNT - 1
-      );
+      targetFrameRef.current = clamp(Math.round(progress * (FRAME_COUNT - 1)), 0, FRAME_COUNT - 1);
 
       ensureSmoothLoop();
     };
@@ -329,11 +317,7 @@ export function Hero() {
     }
 
     function processFrameQueue() {
-      while (
-        activeLoadsRef.current < loadConcurrency &&
-        frameQueueRef.current.length > 0 &&
-        !isUnmountedRef.current
-      ) {
+      while (activeLoadsRef.current < loadConcurrency && frameQueueRef.current.length > 0 && !isUnmountedRef.current) {
         const index = frameQueueRef.current.shift();
         if (index === undefined) break;
         queuedFramesRef.current.delete(index);
@@ -435,14 +419,15 @@ export function Hero() {
               </p>
 
               <p className="mt-6 max-w-measure text-body-sm text-[#f5f3ee]/70 sm:text-body-md">
-                Building modern web applications with the MERN stack, and exploring
-                AI-assisted software development.
+                Building modern web applications with the MERN stack, and exploring AI-assisted software development.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link href="/projects" className="btn-on-media" data-cursor-label="View">
                   Selected work
-                  <span aria-hidden className="text-[1.1em] leading-none">↓</span>
+                  <span aria-hidden className="text-[1.1em] leading-none">
+                    ↓
+                  </span>
                 </Link>
                 <a
                   href={`mailto:${profile.email}`}
@@ -459,10 +444,7 @@ export function Hero() {
                 <div>
                   <dt className="meta-sm text-[#f5f3ee]/40">Status</dt>
                   <dd className="meta mt-1.5 flex items-center gap-2 text-[#f5f3ee]/85">
-                    <span
-                      aria-hidden
-                      className="status-dot h-1.5 w-1.5 rounded-full bg-[#FF6A3D]"
-                    />
+                    <span aria-hidden className="status-dot h-1.5 w-1.5 rounded-full bg-[#FF6A3D]" />
                     Building
                   </dd>
                 </div>
@@ -496,9 +478,7 @@ export function Hero() {
             aria-hidden
             className="hero-cue pointer-events-none absolute bottom-6 right-5 z-10 hidden flex-col items-center gap-2 sm:right-8 md:flex lg:right-14"
           >
-            <span className="meta-sm [writing-mode:vertical-rl] text-[#f5f3ee]/55">
-              Scroll to play sequence
-            </span>
+            <span className="meta-sm [writing-mode:vertical-rl] text-[#f5f3ee]/55">Scroll to play sequence</span>
             <span className="hero-cue-arrow text-[#f5f3ee]/70">↓</span>
           </div>
         )}

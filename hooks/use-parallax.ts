@@ -30,7 +30,7 @@ export function useParallax<T extends HTMLElement>(strength = 36) {
       const viewport = window.innerHeight;
       boundsRef.current = {
         start: top - viewport,
-        span: Math.max(1, rect.height + viewport),
+        span: Math.max(1, rect.height + viewport)
       };
     };
 

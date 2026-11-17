@@ -8,10 +8,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/projects" },
   openGraph: {
     title: "Projects | Harshit Mishra",
-    description:
-      "Three case studies with the reasoning left in, plus every other repository worth a link.",
-    url: "/projects",
-  },
+    description: "Three case studies with the reasoning left in, plus every other repository worth a link.",
+    url: "/projects"
+  }
 };
 
 export default function ProjectsPage() {

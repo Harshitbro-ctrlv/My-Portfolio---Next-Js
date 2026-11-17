@@ -2,12 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import {
-  FRAME_COUNT,
-  FRAME_PROGRESS_EVENT,
-  getFrameProgress,
-  type HeroFrameProgress,
-} from "@/lib/hero-frames";
+import { FRAME_COUNT, FRAME_PROGRESS_EVENT, getFrameProgress, type HeroFrameProgress } from "@/lib/hero-frames";
 import { profile } from "@/lib/profile";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 

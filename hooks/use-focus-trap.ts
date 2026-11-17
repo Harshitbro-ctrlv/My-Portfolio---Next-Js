@@ -8,7 +8,7 @@ const FOCUSABLE = [
   "input:not([disabled])",
   "textarea:not([disabled])",
   "select:not([disabled])",
-  '[tabindex]:not([tabindex="-1"])',
+  '[tabindex]:not([tabindex="-1"])'
 ].join(", ");
 
 /**

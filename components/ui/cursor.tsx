@@ -111,11 +111,7 @@ export function Cursor() {
 
   return (
     <div ref={outerRef} aria-hidden className="hm-cursor-root">
-      <div
-        className="hm-cursor"
-        data-variant={variant}
-        data-visible={visible ? "true" : "false"}
-      >
+      <div className="hm-cursor" data-variant={variant} data-visible={visible ? "true" : "false"}>
         <span className="hm-cursor-label">{label}</span>
       </div>
     </div>

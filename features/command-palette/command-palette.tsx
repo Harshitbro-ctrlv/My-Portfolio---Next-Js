@@ -11,7 +11,7 @@ import {
   Search,
   Sun,
   Terminal,
-  type LucideIcon,
+  type LucideIcon
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -34,13 +34,7 @@ interface Command {
   external?: boolean;
 }
 
-export function CommandPalette({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -60,14 +54,14 @@ export function CommandPalette({
         label: "Home",
         sublabel: "00 — /",
         icon: Home,
-        action: () => router.push(HOME_ROUTE),
+        action: () => router.push(HOME_ROUTE)
       },
       ...navRoutes.map((route) => ({
         id: route.href,
         category: "Navigate" as const,
         label: route.label,
         sublabel: `${route.index} — ${route.href}`,
-        action: () => router.push(route.href),
+        action: () => router.push(route.href)
       })),
       {
         id: "github",
@@ -76,7 +70,7 @@ export function CommandPalette({
         sublabel: "github.com/Harshitbro-ctrlv",
         icon: Github,
         external: true,
-        action: () => window.open(profile.github, "_blank", "noopener,noreferrer"),
+        action: () => window.open(profile.github, "_blank", "noopener,noreferrer")
       },
       {
         id: "linkedin",
@@ -85,7 +79,7 @@ export function CommandPalette({
         sublabel: "Connect",
         icon: Linkedin,
         external: true,
-        action: () => window.open(profile.linkedin, "_blank", "noopener,noreferrer"),
+        action: () => window.open(profile.linkedin, "_blank", "noopener,noreferrer")
       },
       {
         id: "leetcode",
@@ -94,7 +88,7 @@ export function CommandPalette({
         sublabel: "leetcode.com/u/mish123_harshit",
         icon: Terminal,
         external: true,
-        action: () => window.open(profile.leetcode, "_blank", "noopener,noreferrer"),
+        action: () => window.open(profile.leetcode, "_blank", "noopener,noreferrer")
       },
       {
         id: "resume",
@@ -103,7 +97,7 @@ export function CommandPalette({
         sublabel: "PDF",
         icon: FileText,
         external: true,
-        action: () => window.open(profile.resume, "_blank", "noopener,noreferrer"),
+        action: () => window.open(profile.resume, "_blank", "noopener,noreferrer")
       },
       {
         id: "theme",
@@ -111,7 +105,7 @@ export function CommandPalette({
         label: isDark ? "Switch to light" : "Switch to dark",
         sublabel: "Theme",
         icon: isDark ? Sun : Moon,
-        action: toggleTheme,
+        action: toggleTheme
       },
       {
         id: "top",
@@ -119,8 +113,8 @@ export function CommandPalette({
         label: "Back to top",
         sublabel: "Scroll",
         icon: ArrowUp,
-        action: () => scrollTo("top"),
-      },
+        action: () => scrollTo("top")
+      }
     ],
     [isDark, scrollTo, toggleTheme, router]
   );
@@ -205,7 +199,7 @@ export function CommandPalette({
     <AnimatePresence>
       {open ? (
         <motion.div
-          className="fixed inset-0 z-modal flex items-start justify-center bg-bg-deep/80 p-4 pt-20 backdrop-blur-sm sm:pt-28"
+          className="fixed inset-0 z-modal flex items-start justify-center bg-bg-deep/60 p-4 pt-20 backdrop-blur-md sm:pt-28"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -217,15 +211,15 @@ export function CommandPalette({
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
-            className="w-full max-w-lg border border-line bg-surface shadow-ambient"
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
-            animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            className="w-full max-w-lg overflow-hidden rounded-2xl border border-glass-border bg-glass-bg shadow-glass backdrop-blur-2xl backdrop-saturate-180"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.98 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: reduced ? 0.12 : 0.22, ease: [0.16, 1, 0.3, 1] }}
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-              <Search aria-hidden size={15} className="shrink-0 text-accent" />
+            <div className="flex items-center gap-3 border-b border-glass-border-subtle px-4 py-3.5">
+              <Search aria-hidden size={16} className="shrink-0 text-accent" />
               <input
                 ref={inputRef}
                 type="text"
@@ -239,16 +233,16 @@ export function CommandPalette({
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="meta-sm shrink-0 text-faint transition-colors hover:text-fg"
+                  className="meta-sm shrink-0 rounded-full bg-fg/10 px-2 py-0.5 text-faint transition-colors hover:text-fg"
                 >
                   Clear
                 </button>
               ) : null}
             </div>
 
-            <div className="max-h-[22rem] overflow-y-auto">
+            <div className="max-h-[22rem] overflow-y-auto p-2">
               {filtered.length > 0 ? (
-                <ul>
+                <ul className="space-y-1">
                   {filtered.map((command, index) => {
                     const Icon = command.icon;
                     const isSelected = index === selectedIndex;
@@ -259,24 +253,22 @@ export function CommandPalette({
                           onClick={() => run(command)}
                           onMouseEnter={() => setSelectedIndex(index)}
                           className={cn(
-                            "flex w-full items-center gap-3 border-b border-line-soft px-4 py-2.5 text-left transition-colors",
-                            isSelected ? "bg-accent-soft" : "bg-transparent"
+                            "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-150",
+                            isSelected ? "bg-accent-soft text-fg shadow-sm" : "text-fg-soft hover:bg-glass-bg-subtle"
                           )}
                         >
                           <span
                             className={cn(
-                              "grid w-4 shrink-0 place-items-center",
-                              isSelected ? "text-accent" : "text-faint"
+                              "grid w-5 h-5 shrink-0 place-items-center rounded-lg transition-colors",
+                              isSelected ? "text-accent bg-accent/15" : "text-faint bg-fg/5"
                             )}
                           >
-                            {Icon ? <Icon aria-hidden size={14} /> : <span className="meta-sm">/</span>}
+                            {Icon ? <Icon aria-hidden size={13} /> : <span className="meta-sm">/</span>}
                           </span>
                           <span className="min-w-0 flex-1 truncate">
-                            <span className="block truncate text-sm text-fg">{command.label}</span>
+                            <span className="block truncate text-sm font-medium text-fg">{command.label}</span>
                             {command.sublabel ? (
-                              <span className="meta-sm block truncate text-faint">
-                                {command.sublabel}
-                              </span>
+                              <span className="meta-sm block truncate text-faint">{command.sublabel}</span>
                             ) : null}
                           </span>
                           {command.external ? (
@@ -289,13 +281,11 @@ export function CommandPalette({
                   })}
                 </ul>
               ) : (
-                <p className="px-4 py-10 text-center text-sm text-muted">
-                  Nothing matches &ldquo;{query}&rdquo;
-                </p>
+                <p className="px-4 py-10 text-center text-sm text-muted">Nothing matches &ldquo;{query}&rdquo;</p>
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+            <div className="flex items-center justify-between gap-4 border-t border-glass-border-subtle bg-glass-bg-subtle px-4 py-2.5">
               <p className="meta-sm text-faint">HM — Index</p>
               <p className="meta-sm flex gap-3 text-faint">
                 <span>↑↓ move</span>

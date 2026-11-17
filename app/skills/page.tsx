@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Skills | Harshit Mishra",
     description: "Six things I build with, and what for — plus the full supporting toolkit.",
-    url: "/skills",
-  },
+    url: "/skills"
+  }
 };
 
 export default function SkillsPage() {

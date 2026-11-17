@@ -73,10 +73,7 @@ function StaggerItem({ children, className, baseDelay = 0, stepDelay = 0.04, ind
 
   if (!shouldAnimate) {
     return (
-      <div
-        className={cn(className, "animate-fade-in-up")}
-        style={{ animationDelay: `${Math.min(totalDelay, 0.3)}s` }}
-      >
+      <div className={cn(className, "animate-fade-in-up")} style={{ animationDelay: `${Math.min(totalDelay, 0.3)}s` }}>
         {children}
       </div>
     );
@@ -108,12 +105,7 @@ export function Stagger({ children, className, baseDelay = 0, stepDelay = 0.04 }
       {React.Children.map(children, (child, index) => {
         if (!React.isValidElement(child)) return child;
         return (
-          <StaggerItem
-            key={child.key ?? index}
-            baseDelay={baseDelay}
-            stepDelay={stepDelay}
-            index={index}
-          >
+          <StaggerItem key={child.key ?? index} baseDelay={baseDelay} stepDelay={stepDelay} index={index}>
             {child}
           </StaggerItem>
         );
@@ -131,7 +123,7 @@ export function LineReveal({
   className,
   lineClassName,
   delay = 0,
-  as: Tag = "h2",
+  as: Tag = "h2"
 }: {
   lines: ReactNode[];
   className?: string;
@@ -174,7 +166,7 @@ export function SectionHeader({
   index,
   label,
   meta,
-  className,
+  className
 }: {
   index: string;
   label: string;
@@ -202,7 +194,7 @@ export function SectionHeader({
 export function Magnetic({
   children,
   strength = 0.18,
-  className,
+  className
 }: PropsWithChildren<{ strength?: number; className?: string }>) {
   const ref = useRef<HTMLSpanElement>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -235,29 +227,5 @@ export function Magnetic({
     >
       {children}
     </span>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Legacy heading — kept so older markup keeps compiling                      */
-/* -------------------------------------------------------------------------- */
-
-export function SectionHeading({
-  eyebrow,
-  title,
-  description,
-  className,
-}: {
-  eyebrow: string;
-  title: string;
-  description?: string;
-  className?: string;
-}) {
-  return (
-    <Reveal className={cn("mb-10 max-w-3xl sm:mb-14", className)}>
-      <p className="meta text-accent">{eyebrow}</p>
-      <h2 className="display mt-4 text-display-md text-fg">{title}</h2>
-      {description ? <p className="prose-lead mt-4">{description}</p> : null}
-    </Reveal>
   );
 }

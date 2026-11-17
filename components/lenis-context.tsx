@@ -23,7 +23,7 @@ export function LenisProvider({ children }: { children: ReactNode }) {
       smoothWheel: true,
       syncTouch: false,
       wheelMultiplier: 0.9,
-      anchors: { offset: -72 },
+      anchors: { offset: -72 }
     });
 
     let frame = requestAnimationFrame(function raf(time: number) {

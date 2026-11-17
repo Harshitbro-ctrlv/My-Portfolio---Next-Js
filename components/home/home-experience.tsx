@@ -16,28 +16,21 @@ export function HomeExperience() {
         <div className="mt-8 grid gap-x-10 gap-y-10 md:grid-cols-12">
           <Reveal className="md:col-span-5">
             <h2 className="display max-w-[16ch] text-[clamp(2.1rem,6.4vw,4.5rem)] text-fg">
-              Where I&rsquo;ve been{" "}
-              <span className="display-italic text-accent">working</span>.
+              Where I&rsquo;ve been <span className="display-italic text-accent">working</span>.
             </h2>
-            <Link
-              href="/experience"
-              data-cursor-label="View"
-              className="meta link-swipe mt-8 inline-block text-fg"
-            >
+            <Link href="/experience" data-cursor-label="View" className="meta link-swipe mt-8 inline-block text-fg">
               Work &amp; education →
             </Link>
           </Reveal>
 
           <div className="md:col-span-6 md:col-start-7">
-            <ol className="border-t border-line">
+            <ol className="divide-y divide-glass-border-subtle">
               {experienceItems.map((item, index) => (
                 <Reveal key={`${item.title}-${item.period}`} delay={Math.min(index * 0.06, 0.2)}>
-                  <li className="grid grid-cols-1 gap-x-4 gap-y-1.5 border-b border-line-soft py-5 sm:grid-cols-[8.5rem_1fr]">
-                    <p className="meta-sm text-accent sm:pt-1.5">{item.period}</p>
+                  <li className="glass-card my-3 grid grid-cols-1 gap-x-4 gap-y-1.5 rounded-2xl border border-glass-border p-5 sm:grid-cols-[8.5rem_1fr]">
+                    <p className="meta-sm text-accent font-semibold sm:pt-1.5">{item.period}</p>
                     <div>
-                      <p className="display text-[clamp(1.25rem,3.2vw,1.85rem)] text-fg">
-                        {item.title}
-                      </p>
+                      <p className="display text-[clamp(1.25rem,3.2vw,1.85rem)] text-fg">{item.title}</p>
                       <p className="mt-1 text-sm text-muted">{item.organization}</p>
                     </div>
                   </li>

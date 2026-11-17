@@ -21,26 +21,34 @@ export function TimelineList({ items, idPrefix }: { items: TimelineItem[]; idPre
         const buttonId = `${idPrefix}-summary-${index}`;
 
         return (
-          <li key={`${item.title}-${item.period}`} className="border-b border-line-soft">
+          <li
+            key={`${item.title}-${item.period}`}
+            className={cn(
+              "transition-all duration-300",
+              isOpen
+                ? "glass-card my-3 rounded-2xl border border-glass-border p-5 sm:p-6"
+                : "border-b border-line-soft py-2"
+            )}
+          >
             <button
               id={buttonId}
               type="button"
               aria-expanded={isOpen}
               aria-controls={panelId}
               onClick={() => setOpen(isOpen ? null : index)}
-              className="group grid w-full grid-cols-[1fr_auto] items-baseline gap-x-4 py-5 text-left sm:grid-cols-[8.5rem_1fr_auto]"
+              className="group grid w-full grid-cols-[1fr_auto] items-baseline gap-x-4 py-3 text-left sm:grid-cols-[8.5rem_1fr_auto]"
             >
               <span
                 className={cn(
                   "meta-sm order-2 transition-colors sm:order-none sm:pt-1.5",
-                  isOpen ? "text-accent" : "text-faint"
+                  isOpen ? "text-accent font-semibold" : "text-faint"
                 )}
               >
                 {item.period}
               </span>
 
               <span className="order-1 col-span-2 sm:order-none sm:col-span-1">
-                <span className="display block text-[clamp(1.35rem,3.6vw,2.05rem)] text-fg">
+                <span className="display block text-[clamp(1.35rem,3.6vw,2.05rem)] text-fg group-hover:text-accent transition-colors">
                   {item.title}
                 </span>
                 <span className="mt-1 block text-sm text-muted">{item.organization}</span>
@@ -50,7 +58,7 @@ export function TimelineList({ items, idPrefix }: { items: TimelineItem[]; idPre
                 aria-hidden
                 className={cn(
                   "order-3 self-center text-lg leading-none text-faint transition-transform duration-300 sm:order-none",
-                  isOpen ? "rotate-45" : "rotate-0"
+                  isOpen ? "rotate-45 text-accent" : "rotate-0"
                 )}
               >
                 +
@@ -69,14 +77,12 @@ export function TimelineList({ items, idPrefix }: { items: TimelineItem[]; idPre
                   transition={{ duration: reduced ? 0.15 : 0.42, ease: [0.16, 1, 0.3, 1] }}
                   className="overflow-hidden"
                 >
-                  <div className="pb-6 sm:pl-[8.5rem]">
-                    <p className="max-w-[62ch] text-sm leading-relaxed text-muted">
-                      {item.description}
-                    </p>
+                  <div className="pt-2 pb-4 sm:pl-[8.5rem]">
+                    <p className="max-w-[62ch] text-sm leading-relaxed text-muted">{item.description}</p>
                     {item.tags?.length ? (
-                      <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+                      <ul className="mt-4 flex flex-wrap gap-2">
                         {item.tags.map((tag) => (
-                          <li key={tag} className="meta-sm text-faint">
+                          <li key={tag} className="glass-badge meta-sm text-faint">
                             {tag}
                           </li>
                         ))}

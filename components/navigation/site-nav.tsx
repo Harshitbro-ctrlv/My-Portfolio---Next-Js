@@ -117,11 +117,11 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-nav transition-colors duration-500",
+          "fixed inset-x-0 top-0 z-nav transition-all duration-500",
           onMedia ? "text-[#f5f3ee]" : "text-fg",
           solid
-            ? "border-b border-line bg-bg/85 backdrop-blur-md"
-            : "border-b border-transparent"
+            ? "border-b border-glass-border bg-glass-bg shadow-glass backdrop-blur-xl backdrop-saturate-150"
+            : "border-b border-transparent bg-transparent"
         )}
       >
         <div className="shell flex h-16 items-center justify-between gap-6">
@@ -145,15 +145,8 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
               aria-current={isHome ? "page" : undefined}
               className="meta group flex items-baseline gap-1.5 whitespace-nowrap"
             >
-              <span className={cn("transition-colors", isHome ? "text-accent" : "opacity-40")}>
-                00
-              </span>
-              <span
-                className={cn(
-                  "transition-opacity",
-                  isHome ? "opacity-100" : "opacity-60 group-hover:opacity-100"
-                )}
-              >
+              <span className={cn("transition-colors", isHome ? "text-accent" : "opacity-40")}>00</span>
+              <span className={cn("transition-opacity", isHome ? "opacity-100" : "opacity-60 group-hover:opacity-100")}>
                 Home
               </span>
             </Link>
@@ -183,14 +176,17 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
             })}
           </nav>
 
-          <div className="flex items-center gap-4 sm:gap-5">
+          <div className="flex items-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={onOpenPalette}
-              className="meta-sm hidden items-center gap-1.5 opacity-50 transition-opacity hover:opacity-100 md:inline-flex"
+              className="meta-sm hidden items-center gap-1.5 rounded-full border border-glass-border-subtle bg-glass-bg-subtle px-2.5 py-1 text-fg/70 shadow-sm backdrop-blur-md transition-all hover:border-accent hover:text-accent md:inline-flex"
               aria-label="Open command palette"
             >
-              <span aria-hidden>⌘</span>K
+              <span aria-hidden className="text-xs">
+                ⌘
+              </span>
+              K
             </button>
 
             <ThemeToggle />
@@ -198,7 +194,7 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
             <button
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
-              className="meta -mr-1 px-1 py-2 xl:hidden"
+              className="meta -mr-1 rounded-full border border-glass-border-subtle bg-glass-bg-subtle px-3 py-1.5 text-xs text-fg/80 backdrop-blur-md transition-colors hover:text-fg xl:hidden"
               aria-expanded={menuOpen}
               aria-controls="site-index"
             >
@@ -225,7 +221,7 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
             role="dialog"
             aria-modal="true"
             aria-label="Site index"
-            className="fixed inset-0 z-modal flex flex-col overflow-y-auto bg-bg xl:hidden"
+            className="fixed inset-0 z-modal flex flex-col overflow-y-auto bg-bg/95 backdrop-blur-2xl xl:hidden"
             initial={reduced ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
             animate={reduced ? { opacity: 1 } : { clipPath: "inset(0 0 0% 0)" }}
             exit={reduced ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
@@ -253,10 +249,7 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
                   >
                     <span className="meta-sm w-6 shrink-0 text-accent">{route.index}</span>
                     <span
-                      className={cn(
-                        "display text-[clamp(1.75rem,8.5vw,3rem)]",
-                        isActive ? "text-accent" : "text-fg"
-                      )}
+                      className={cn("display text-[clamp(1.75rem,8.5vw,3rem)]", isActive ? "text-accent" : "text-fg")}
                     >
                       {route.label}
                     </span>

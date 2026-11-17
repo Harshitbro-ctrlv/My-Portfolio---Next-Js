@@ -35,7 +35,7 @@ export function useDeviceCapabilities(): DeviceCapabilities {
     isMobile: false,
     deviceMemory: null,
     hardwareConcurrency: null,
-    prefersReducedData: false,
+    prefersReducedData: false
   });
 
   useEffect(() => {
@@ -55,10 +55,7 @@ export function useDeviceCapabilities(): DeviceCapabilities {
       const effectiveType = navConn.connection.effectiveType;
       const saveData = navConn.connection.saveData;
       connectionSlow =
-        effectiveType === "slow-2g" ||
-        effectiveType === "2g" ||
-        effectiveType === "3g" ||
-        saveData === true;
+        effectiveType === "slow-2g" || effectiveType === "2g" || effectiveType === "3g" || saveData === true;
     }
 
     const isMobile =
@@ -82,7 +79,7 @@ export function useDeviceCapabilities(): DeviceCapabilities {
       isMobile,
       deviceMemory,
       hardwareConcurrency,
-      prefersReducedData,
+      prefersReducedData
     });
   }, []);
 

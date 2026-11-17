@@ -21,7 +21,7 @@ const INITIAL: ScrollState = {
   scrollY: 0,
   scrollProgress: 0,
   scrollDirection: null,
-  isScrolling: false,
+  isScrolling: false
 };
 
 /**
@@ -59,9 +59,7 @@ export function ScrollManagerProvider({ children }: { children: ReactNode }) {
       rafRef.current = null;
 
       const scrollY = lenis ? lenis.scroll : window.scrollY;
-      const maxScroll = lenis
-        ? lenis.limit
-        : document.documentElement.scrollHeight - window.innerHeight;
+      const maxScroll = lenis ? lenis.limit : document.documentElement.scrollHeight - window.innerHeight;
 
       const previous = stateRef.current.scrollY;
       const scrollProgress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0;
@@ -70,7 +68,7 @@ export function ScrollManagerProvider({ children }: { children: ReactNode }) {
         scrollY,
         scrollProgress,
         scrollDirection: scrollY > previous ? "down" : scrollY < previous ? "up" : stateRef.current.scrollDirection,
-        isScrolling: true,
+        isScrolling: true
       });
     };
 

@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Contact | Harshit Mishra",
     description: "Let's build something that actually works.",
-    url: "/contact",
-  },
+    url: "/contact"
+  }
 };
 
 export default function ContactPage() {

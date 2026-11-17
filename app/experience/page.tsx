@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Experience | Harshit Mishra",
     description: "Work and education, 2023 onward.",
-    url: "/experience",
-  },
+    url: "/experience"
+  }
 };
 
 export default function ExperiencePage() {

@@ -14,8 +14,8 @@ export default function NotFound() {
         </h1>
 
         <p className="prose-lead mt-6">
-          The page you asked for does not exist — or it moved while the site was being rebuilt.
-          Everything else is still where it was.
+          The page you asked for does not exist — or it moved while the site was being rebuilt. Everything else is still
+          where it was.
         </p>
 
         <nav aria-label="Site pages" className="mt-10 border-t border-line pt-6">

@@ -18,8 +18,7 @@ export function HomeWork() {
 
         <Reveal className="mt-8">
           <h2 className="display max-w-[20ch] text-[clamp(2.1rem,6.4vw,4.5rem)] text-fg">
-            Selected work, with the{" "}
-            <span className="display-italic text-accent">reasoning</span> left in.
+            Selected work, with the <span className="display-italic text-accent">reasoning</span> left in.
           </h2>
         </Reveal>
 
@@ -61,9 +60,7 @@ export function HomeWork() {
 
             <div className="mt-8 grid gap-x-10 gap-y-6 md:grid-cols-12">
               <p className="prose-lead max-w-[52ch] text-fg-soft md:col-span-6">{lead.summary}</p>
-              <p className="meta text-fg-soft md:col-span-5 md:col-start-8">
-                {lead.technologies.join(" · ")}
-              </p>
+              <p className="meta text-fg-soft md:col-span-5 md:col-start-8">{lead.technologies.join(" · ")}</p>
             </div>
           </article>
         </Reveal>
@@ -102,9 +99,7 @@ export function HomeWork() {
                   </h3>
                 </Link>
 
-                <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-muted">
-                  {item.summary}
-                </p>
+                <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-muted">{item.summary}</p>
                 <Link
                   href={`/projects/${item.slug}`}
                   data-cursor-label="Read"
@@ -118,11 +113,7 @@ export function HomeWork() {
         </div>
 
         <Reveal className="mt-16 md:mt-20">
-          <Link
-            href="/projects"
-            data-cursor-label="View"
-            className="btn-secondary"
-          >
+          <Link href="/projects" data-cursor-label="View" className="btn-secondary">
             Every project
             <span aria-hidden>→</span>
           </Link>

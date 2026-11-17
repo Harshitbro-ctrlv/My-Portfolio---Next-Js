@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: absoluteUrl(),
       lastModified,
       changeFrequency: "monthly",
-      priority: 1,
+      priority: 1
     },
     /* Every top-level page, straight from the nav config, so a new route can
        never be added to the header and forgotten here. */
@@ -19,13 +19,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: absoluteUrl(route.href),
       lastModified,
       changeFrequency: "monthly" as const,
-      priority: 0.8,
+      priority: 0.8
     })),
     ...workItems.map((item) => ({
       url: absoluteUrl(`/projects/${item.slug}`),
       lastModified,
       changeFrequency: "yearly" as const,
-      priority: 0.7,
-    })),
+      priority: 0.7
+    }))
   ];
 }

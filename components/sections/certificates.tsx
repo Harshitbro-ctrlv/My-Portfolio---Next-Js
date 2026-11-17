@@ -28,8 +28,7 @@ export function Certificates() {
 
         <Reveal className="mt-10 sm:mt-14">
           <h1 className="display max-w-[24ch] text-[clamp(2.1rem,6.4vw,4.5rem)] text-fg">
-            Courses finished, with the{" "}
-            <span className="display-italic text-accent">subject</span> named.
+            Courses finished, with the <span className="display-italic text-accent">subject</span> named.
           </h1>
         </Reveal>
 
@@ -64,14 +63,14 @@ export function Certificates() {
 
 function CertificateCard({ cert, onView }: { cert: Certification; onView: () => void }) {
   return (
-    <article className="group flex w-full flex-col border border-line-soft bg-surface transition-colors hover:border-line">
+    <article className="glass-card group flex w-full flex-col overflow-hidden rounded-2xl border border-glass-border">
       {cert.image ? (
         <button
           type="button"
           onClick={onView}
           data-cursor-label="View"
           aria-label={`View the ${cert.title} certificate full size`}
-          className="plate relative aspect-[4/3] w-full border-b border-line-soft"
+          className="plate relative aspect-[4/3] w-full border-b border-glass-border-subtle"
         >
           <Image
             src={cert.image}
@@ -85,41 +84,43 @@ function CertificateCard({ cert, onView }: { cert: Certification; onView: () => 
       ) : (
         /* No genuine scan for this credential — a typeset monogram stands in,
            labelled as such, rather than unrelated stock artwork. */
-        <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden border-b border-line-soft bg-fg/[0.03]">
-          <span aria-hidden className="display text-[clamp(2.5rem,6vw,4rem)] leading-none text-faint">
+        <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden border-b border-glass-border-subtle bg-fg/[0.02]">
+          <span aria-hidden className="display text-[clamp(2.5rem,6vw,4rem)] leading-none text-faint/60">
             {initials(cert.issuer)}
           </span>
           <p className="meta-sm absolute bottom-3 left-4 text-faint">Image unavailable</p>
         </div>
       )}
 
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-baseline justify-between gap-3">
           <p className="meta-sm text-accent">{cert.period}</p>
           {cert.credentialId ? <p className="meta-sm text-faint">ID {cert.credentialId}</p> : null}
         </div>
 
-        <h2 className="display mt-3 text-[1.3rem] leading-tight text-fg">{cert.title}</h2>
+        <h2 className="display mt-3 text-[1.3rem] leading-tight text-fg group-hover:text-accent transition-colors">
+          {cert.title}
+        </h2>
         <p className="mt-2 text-sm text-muted">{cert.issuer}</p>
 
         {cert.skills?.length ? (
-          <ul className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5">
+          <ul className="mt-4 flex flex-wrap gap-2">
             {cert.skills.map((skill) => (
-              <li key={skill} className="meta-sm text-faint">
+              <li key={skill} className="glass-badge meta-sm text-faint">
                 {skill}
               </li>
             ))}
           </ul>
         ) : null}
 
-        <div className="mt-auto pt-5">
+        <div className="mt-auto pt-5 border-t border-glass-border-subtle">
           {cert.url ? (
             <a
               href={cert.url}
               target="_blank"
               rel="noopener noreferrer"
               data-cursor-label="Verify"
-              className="meta link-swipe inline-flex items-center gap-1 text-fg"
+              className="meta link-swipe inline-flex items-center gap-1 text-fg hover:text-accent"
             >
               Verify credential
               <ArrowUpRight />
@@ -173,10 +174,7 @@ function Lightbox({ cert, onClose }: { cert: Certification | null; onClose: () =
           transition={{ duration: reduced ? 0 : 0.22 }}
           onClick={close}
         >
-          <figure
-            className="relative max-h-full w-full max-w-4xl"
-            onClick={(event) => event.stopPropagation()}
-          >
+          <figure className="relative max-h-full w-full max-w-4xl" onClick={(event) => event.stopPropagation()}>
             <div className="relative aspect-[4/3] w-full">
               <Image
                 src={cert.image}

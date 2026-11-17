@@ -12,7 +12,7 @@ export function PreviewHeader({
   index,
   label,
   href,
-  cta,
+  cta
 }: {
   index: string;
   label: string;

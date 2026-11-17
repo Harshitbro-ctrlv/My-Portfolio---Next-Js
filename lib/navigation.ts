@@ -20,44 +20,44 @@ export const navRoutes: NavRoute[] = [
     index: "01",
     label: "About",
     href: "/about",
-    description: "Who I am and what I'm working through",
+    description: "Who I am and what I'm working through"
   },
   {
     index: "02",
     label: "Projects",
     href: "/projects",
-    description: "Case studies and every repository worth a link",
+    description: "Case studies and every repository worth a link"
   },
   {
     index: "03",
     label: "Skills",
     href: "/skills",
-    description: "The stack I build with, and what I reach for",
+    description: "The stack I build with, and what I reach for"
   },
   {
     index: "04",
     label: "Experience",
     href: "/experience",
-    description: "Work and education, 2023 onward",
+    description: "Work and education, 2023 onward"
   },
   {
     index: "05",
     label: "LeetCode",
     href: "/leetcode",
-    description: "Problem-solving practice, live from LeetCode",
+    description: "Problem-solving practice, live from LeetCode"
   },
   {
     index: "06",
     label: "Certificates",
     href: "/certificates",
-    description: "Certifications and the topics they cover",
+    description: "Certifications and the topics they cover"
   },
   {
     index: "07",
     label: "Contact",
     href: "/contact",
-    description: "Email, links and a message form",
-  },
+    description: "Email, links and a message form"
+  }
 ];
 
 /** Home is a route too — it just isn't numbered alongside the others. */

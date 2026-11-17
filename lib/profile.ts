@@ -50,7 +50,21 @@ export const education: TimelineItem[] = [
     period: "2024 - Present",
     description:
       "Studying core computer science subjects including programming, data structures, web development, databases, and software engineering principles.",
-    tags: ["Full Stack Development", "DSA", "Python","Javascript","React","Node.js","MongoDB","Express.js","C/C++","JAVA","C#","Software Engineering","Software Testing"]
+    tags: [
+      "Full Stack Development",
+      "DSA",
+      "Python",
+      "Javascript",
+      "React",
+      "Node.js",
+      "MongoDB",
+      "Express.js",
+      "C/C++",
+      "JAVA",
+      "C#",
+      "Software Engineering",
+      "Software Testing"
+    ]
   },
   {
     title: "Affiliated with Edunet Foundation",
@@ -58,7 +72,7 @@ export const education: TimelineItem[] = [
     period: "2024",
     description:
       "Participated in Edunet Foundation programs focused on emerging technologies including AI, Blockchain, and industry-ready development skills.",
-    tags: ["AI", "Machine Learning","CNN", "Industry Skills"]
+    tags: ["AI", "Machine Learning", "CNN", "Industry Skills"]
   }
 ];
 

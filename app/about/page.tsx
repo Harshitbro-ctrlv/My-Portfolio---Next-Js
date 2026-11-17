@@ -10,8 +10,8 @@ export const metadata: Metadata = {
     title: "About | Harshit Mishra",
     description:
       "BCA student in Lucknow working through the MERN stack by building real applications — authentication flows, API shape and data modelling.",
-    url: "/about",
-  },
+    url: "/about"
+  }
 };
 
 export default function AboutPage() {

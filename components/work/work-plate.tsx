@@ -15,7 +15,7 @@ export function WorkPlate({
   sizes,
   priority = false,
   strength = 36,
-  className,
+  className
 }: {
   src: string;
   alt: string;
@@ -28,16 +28,9 @@ export function WorkPlate({
   const parallaxRef = useParallax<HTMLDivElement>(strength);
 
   return (
-    <div className={cn("plate", aspect, className)}>
+    <div className={cn("plate rounded-2xl overflow-hidden border border-glass-border shadow-glass", aspect, className)}>
       <div ref={parallaxRef} className="plate-parallax">
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          sizes={sizes}
-          priority={priority}
-          className="plate-img"
-        />
+        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="plate-img" />
       </div>
       <span aria-hidden className="plate-tint" />
     </div>

@@ -15,7 +15,7 @@ const displaySerif = Instrument_Serif({
   weight: "400",
   style: ["normal", "italic"],
   variable: "--font-display",
-  display: "swap",
+  display: "swap"
 });
 
 // Runs before first paint so the stored theme is applied without a flash.
@@ -90,11 +90,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       "Full Stack Development",
       "Web Development"
     ],
-    sameAs: [
-      profile.linkedin,
-      profile.github,
-      profile.leetcode
-    ],
+    sameAs: [profile.linkedin, profile.github, profile.leetcode],
     hasOccupation: {
       "@type": "Occupation",
       name: "MERN Stack Developer",
@@ -103,7 +99,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         name: "Lucknow"
       }
     },
-    workExample: projects.map(project => ({
+    workExample: projects.map((project) => ({
       "@type": "CreativeWork",
       name: project.title,
       description: project.description,
@@ -117,14 +113,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${displaySerif.variable} font-sans antialiased`}
-      >
+      <body className={`${geistSans.variable} ${geistMono.variable} ${displaySerif.variable} font-sans antialiased`}>
         <ThemeProvider>
           {/* The shell holds the persistent chrome; `app/template.tsx` inside
               it crossfades the page body on each navigation. */}

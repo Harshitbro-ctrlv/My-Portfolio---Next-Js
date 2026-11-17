@@ -17,12 +17,12 @@ const ThemeContext = createContext<ThemeContextType>({
   setTheme: () => {},
   toggleTheme: () => {},
   resolvedTheme: "dark",
-  mounted: false,
+  mounted: false
 });
 
 const THEME_COLOR: Record<Theme, string> = {
   dark: "#0A0A0B",
-  light: "#F2F0EA",
+  light: "#F2F0EA"
 };
 
 function applyTheme(theme: Theme) {
@@ -77,9 +77,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme, setTheme]);
 
   return (
-    <ThemeContext.Provider
-      value={{ theme, setTheme, toggleTheme, resolvedTheme: theme, mounted }}
-    >
+    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, resolvedTheme: theme, mounted }}>
       {children}
     </ThemeContext.Provider>
   );

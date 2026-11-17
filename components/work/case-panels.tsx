@@ -22,7 +22,13 @@ export function CasePanels({ panels, slug }: { panels: CasePanel[]; slug: string
         const buttonId = `${slug}-tab-${index}`;
 
         return (
-          <div key={panel.label} className="border-b border-line-soft">
+          <div
+            key={panel.label}
+            className={cn(
+              "transition-all duration-300",
+              isOpen ? "glass-card my-2 rounded-xl border border-glass-border px-4 py-1" : "border-b border-line-soft"
+            )}
+          >
             <h4>
               <button
                 id={buttonId}
@@ -30,15 +36,13 @@ export function CasePanels({ panels, slug }: { panels: CasePanel[]; slug: string
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpen(isOpen ? null : panel.label)}
-                className="flex w-full items-center gap-4 py-4 text-left"
+                className="flex w-full items-center gap-4 py-3.5 text-left"
               >
-                <span className="meta-sm w-6 shrink-0 text-faint">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
+                <span className="meta-sm w-6 shrink-0 text-faint">{String(index + 1).padStart(2, "0")}</span>
                 <span
                   className={cn(
                     "meta transition-colors duration-200",
-                    isOpen ? "text-accent" : "text-fg-soft"
+                    isOpen ? "text-accent font-semibold" : "text-fg-soft hover:text-fg"
                   )}
                 >
                   {panel.label}
@@ -47,7 +51,7 @@ export function CasePanels({ panels, slug }: { panels: CasePanel[]; slug: string
                   aria-hidden
                   className={cn(
                     "ml-auto text-lg leading-none text-faint transition-transform duration-300",
-                    isOpen ? "rotate-45" : "rotate-0"
+                    isOpen ? "rotate-45 text-accent" : "rotate-0"
                   )}
                 >
                   +

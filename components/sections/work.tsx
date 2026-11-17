@@ -9,7 +9,7 @@ import { WorkSplit } from "@/components/work/work-split";
 const LAYOUTS = {
   featured: WorkFeatured,
   offset: WorkOffset,
-  split: WorkSplit,
+  split: WorkSplit
 } as const;
 
 /** The `/projects` page body. Owns the page's `<h1>`. */
@@ -24,13 +24,10 @@ export function Work() {
               <span className="px-2 text-faint">/</span>
               Projects
             </p>
-            <p className="meta-sm text-faint">
-              {String(workItems.length).padStart(2, "0")} case studies
-            </p>
+            <p className="meta-sm text-faint">{String(workItems.length).padStart(2, "0")} case studies</p>
           </div>
           <h1 className="display mt-8 max-w-[20ch] text-[clamp(2.1rem,6.4vw,4.5rem)] text-fg">
-            Selected work, with the{" "}
-            <span className="display-italic text-accent">reasoning</span> left in.
+            Selected work, with the <span className="display-italic text-accent">reasoning</span> left in.
           </h1>
         </Reveal>
 
@@ -46,9 +43,7 @@ export function Work() {
         <Reveal className="mt-28 md:mt-40">
           <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
             <p className="meta text-fg">See more projects</p>
-            <p className="meta-sm text-faint">
-              {String(moreProjects.length).padStart(2, "0")} repositories
-            </p>
+            <p className="meta-sm text-faint">{String(moreProjects.length).padStart(2, "0")} repositories</p>
           </div>
 
           <ul className="mt-8">
@@ -67,10 +62,7 @@ export function Work() {
                   <span className="order-last col-span-2 text-sm leading-relaxed text-muted sm:order-none sm:col-span-1">
                     {project.note}
                   </span>
-                  <span
-                    aria-hidden
-                    className="text-faint transition-transform group-hover:translate-x-1"
-                  >
+                  <span aria-hidden className="text-faint transition-transform group-hover:translate-x-1">
                     <ArrowUpRight className="h-3 w-3" />
                   </span>
                 </a>

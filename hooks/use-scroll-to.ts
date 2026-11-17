@@ -30,7 +30,7 @@ export function useScrollTo() {
 
       window.scrollTo({
         top: element.getBoundingClientRect().top + window.scrollY - NAV_OFFSET,
-        behavior: reduced ? "instant" : "smooth",
+        behavior: reduced ? "instant" : "smooth"
       });
     },
     [lenis]

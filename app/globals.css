@@ -28,6 +28,16 @@
     --grain-opacity: 0.035;
     --shadow-ambient: 0 24px 60px -32px rgba(20, 19, 15, 0.28);
 
+    /* Apple Liquid Glass tokens — Light mode */
+    --glass-bg: rgba(251, 250, 247, 0.76);
+    --glass-bg-subtle: rgba(240, 238, 231, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.85);
+    --glass-border-subtle: rgba(20, 19, 15, 0.09);
+    --glass-specular: inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
+    --glass-shadow: 0 12px 32px -6px rgba(20, 19, 15, 0.07), 0 4px 12px -2px rgba(20, 19, 15, 0.03);
+    --glass-blur: 16px;
+    --glass-saturate: 180%;
+
     /* Legacy aliases — keep older utility names resolving to the new system. */
     --background: var(--bg);
     --foreground: var(--fg);
@@ -53,6 +63,16 @@
     --line-soft: rgba(237, 235, 230, 0.06);
     --grain-opacity: 0.05;
     --shadow-ambient: 0 32px 80px -40px rgba(0, 0, 0, 0.8);
+
+    /* Apple Liquid Glass tokens — Dark mode */
+    --glass-bg: rgba(16, 16, 18, 0.72);
+    --glass-bg-subtle: rgba(22, 22, 26, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-border-subtle: rgba(255, 255, 255, 0.07);
+    --glass-specular: inset 0 1px 1px 0 rgba(255, 255, 255, 0.18);
+    --glass-shadow: 0 16px 44px -10px rgba(0, 0, 0, 0.65), 0 4px 16px -2px rgba(0, 0, 0, 0.35);
+    --glass-blur: 20px;
+    --glass-saturate: 190%;
   }
 
   html {
@@ -246,11 +266,7 @@
   content: "";
   display: block;
   height: 100%;
-  background-image: repeating-linear-gradient(
-    to right,
-    var(--line-soft) 0 1px,
-    transparent 1px calc(100% / 6)
-  );
+  background-image: repeating-linear-gradient(to right, var(--line-soft) 0 1px, transparent 1px calc(100% / 6));
   opacity: 0.75;
 }
 
@@ -381,26 +397,20 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    linear-gradient(
-      to bottom,
-      rgba(6, 6, 10, 0.72) 0%,
-      rgba(6, 6, 10, 0.18) 32%,
-      rgba(6, 6, 10, 0.24) 58%,
-      rgba(6, 6, 10, 0.86) 100%
-    );
+  background: linear-gradient(
+    to bottom,
+    rgba(6, 6, 10, 0.72) 0%,
+    rgba(6, 6, 10, 0.18) 32%,
+    rgba(6, 6, 10, 0.24) 58%,
+    rgba(6, 6, 10, 0.86) 100%
+  );
 }
 
 .hero-scrim-edge {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(
-    to right,
-    rgba(6, 6, 10, 0.72) 0%,
-    rgba(6, 6, 10, 0.1) 42%,
-    transparent 70%
-  );
+  background: linear-gradient(to right, rgba(6, 6, 10, 0.72) 0%, rgba(6, 6, 10, 0.1) 42%, transparent 70%);
   opacity: calc(1 - (var(--hero-progress, 0) * 0.35));
 }
 
@@ -609,6 +619,28 @@ html.has-custom-cursor.cursor-native * {
     color: var(--fg);
   }
 
+  /* Liquid Glass button */
+  .btn-glass {
+    @apply btn rounded-full px-6 py-2.5;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      var(--glass-specular),
+      0 4px 16px -2px rgba(20, 19, 15, 0.08);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    color: var(--fg);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .btn-glass:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px -4px var(--accent-soft);
+  }
+
   /* An outlined pill sized for the hero, legible over the artwork. */
   .btn-on-media {
     @apply btn rounded-full px-6 py-3;
@@ -687,6 +719,76 @@ html.has-custom-cursor.cursor-native * {
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--faint);
+  }
+
+  /* ==========================================================================
+     Liquid Glass components
+     ========================================================================== */
+
+  .glass-panel {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-specular), var(--glass-shadow);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  }
+
+  .glass-card {
+    position: relative;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-specular), var(--glass-shadow);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+
+  .glass-card:hover {
+    border-color: var(--accent);
+    box-shadow:
+      var(--glass-specular),
+      0 20px 48px -10px rgba(0, 0, 0, 0.12);
+  }
+
+  .dark .glass-card:hover {
+    box-shadow:
+      var(--glass-specular),
+      0 24px 56px -12px rgba(0, 0, 0, 0.7);
+  }
+
+  .glass-input {
+    @apply w-full rounded-xl px-4 py-3 text-sm transition-all duration-200;
+    background: var(--glass-bg-subtle);
+    border: 1px solid var(--glass-border-subtle);
+    color: var(--fg);
+    box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .glass-input::placeholder {
+    color: var(--faint);
+  }
+
+  .glass-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 2px var(--accent-soft),
+      inset 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    background: var(--glass-bg);
+  }
+
+  .glass-badge {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs;
+    background: var(--glass-bg-subtle);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-specular);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 
   /* Media frame used by every project plate — isolates paint for the

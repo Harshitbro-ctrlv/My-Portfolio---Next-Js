@@ -20,7 +20,7 @@ export interface HeroFrameProgress {
 let progress: HeroFrameProgress = {
   loaded: 0,
   total: FRAME_COUNT,
-  firstFrameReady: false,
+  firstFrameReady: false
 };
 
 export function getFrameProgress(): HeroFrameProgress {

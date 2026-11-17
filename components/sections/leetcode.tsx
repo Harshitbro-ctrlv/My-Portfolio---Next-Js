@@ -20,16 +20,14 @@ export function LeetCode() {
   const mix = [
     { label: "Easy", value: stats.easy, total: stats.totalEasy },
     { label: "Medium", value: stats.medium, total: stats.totalMedium },
-    { label: "Hard", value: stats.hard, total: stats.totalHard },
+    { label: "Hard", value: stats.hard, total: stats.totalHard }
   ];
 
   const summary = [
     { label: "Solved", value: String(stats.totalSolved) },
-    stats.rank && stats.rank !== "N/A"
-      ? { label: "Global rank", value: `#${stats.rank}` }
-      : null,
+    stats.rank && stats.rank !== "N/A" ? { label: "Global rank", value: `#${stats.rank}` } : null,
     stats.activeDays !== undefined ? { label: "Active days", value: String(stats.activeDays) } : null,
-    stats.maxStreak !== undefined ? { label: "Max streak", value: `${stats.maxStreak}d` } : null,
+    stats.maxStreak !== undefined ? { label: "Max streak", value: `${stats.maxStreak}d` } : null
   ].filter(Boolean) as { label: string; value: string }[];
 
   return (
@@ -40,8 +38,7 @@ export function LeetCode() {
         <div className="mt-10 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 sm:mt-14">
           <Reveal>
             <h1 className="display max-w-[18ch] text-[clamp(2.1rem,6.4vw,4.5rem)] text-fg">
-              Problem solving, as a{" "}
-              <span className="display-italic text-accent">practice</span>.
+              Problem solving, as a <span className="display-italic text-accent">practice</span>.
             </h1>
           </Reveal>
           <Reveal delay={0.05}>
@@ -71,94 +68,88 @@ export function LeetCode() {
 
         {/* Headline figures */}
         <Reveal delay={0.08} className="mt-12 md:mt-16">
-          <dl className="grid grid-cols-2 gap-px border border-line-soft bg-line-soft sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {summary.map((entry) => (
-              <div key={entry.label} className="bg-bg p-5">
+              <div key={entry.label} className="glass-card rounded-2xl p-5 border border-glass-border">
                 <dt className="meta-sm text-faint">{entry.label}</dt>
-                <dd className="num mt-2 text-[clamp(1.75rem,5vw,2.75rem)] leading-none text-fg">
-                  {entry.value}
-                </dd>
+                <dd className="num mt-2 text-[clamp(1.75rem,5vw,2.75rem)] leading-none text-fg">{entry.value}</dd>
               </div>
             ))}
           </dl>
         </Reveal>
 
-        <div className="mt-14 grid gap-x-10 gap-y-14 md:mt-20 md:grid-cols-12">
+        <div className="mt-14 grid gap-8 md:mt-20 md:grid-cols-12">
           {/* Difficulty breakdown */}
           <div className="md:col-span-6">
             <Reveal>
-              <p className="meta text-faint">Solved by difficulty</p>
-              <dl className="mt-6 space-y-5">
-                {mix.map((entry) => (
-                  <div key={entry.label}>
-                    <div className="flex items-baseline justify-between gap-4">
-                      <dt className="meta-sm text-muted">{entry.label}</dt>
-                      <dd className="num text-sm text-fg-soft">
-                        {entry.value}
-                        {entry.total ? (
-                          <span className="text-faint"> / {entry.total}</span>
-                        ) : null}
-                      </dd>
-                    </div>
-                    <span className="mt-2 block h-px w-full bg-line">
-                      <span
-                        className="block h-px origin-left bg-accent transition-transform duration-700 ease-out-expo"
-                        style={{ transform: `scaleX(${entry.value / solvedForMix})` }}
-                      />
-                    </span>
-                  </div>
-                ))}
-              </dl>
-            </Reveal>
-
-            {stats.recentProblems.length > 0 && (
-              <Reveal delay={0.06} className="mt-12">
-                <p className="meta text-faint">Recently worked through</p>
-                <ol className="mt-5 border-t border-line">
-                  {stats.recentProblems.slice(0, 4).map((problem, index) => (
-                    <li
-                      key={problem}
-                      className="flex items-baseline gap-4 border-b border-line-soft py-3"
-                    >
-                      <span className="meta-sm shrink-0 text-faint">
-                        {String(index + 1).padStart(2, "0")}
+              <div className="glass-card rounded-2xl p-6 sm:p-7 border border-glass-border">
+                <p className="meta text-faint">Solved by difficulty</p>
+                <dl className="mt-6 space-y-5">
+                  {mix.map((entry) => (
+                    <div key={entry.label}>
+                      <div className="flex items-baseline justify-between gap-4">
+                        <dt className="meta-sm text-muted">{entry.label}</dt>
+                        <dd className="num text-sm text-fg-soft">
+                          {entry.value}
+                          {entry.total ? <span className="text-faint"> / {entry.total}</span> : null}
+                        </dd>
+                      </div>
+                      <span className="mt-2 block h-1 w-full overflow-hidden rounded-full bg-fg/10">
+                        <span
+                          className="block h-full rounded-full origin-left bg-accent transition-transform duration-700 ease-out-expo"
+                          style={{ transform: `scaleX(${entry.value / solvedForMix})` }}
+                        />
                       </span>
-                      <span className="text-sm text-fg-soft">{problem}</span>
-                    </li>
+                    </div>
                   ))}
-                </ol>
-              </Reveal>
-            )}
+                </dl>
+
+                {stats.recentProblems.length > 0 && (
+                  <div className="mt-10 border-t border-glass-border-subtle pt-6">
+                    <p className="meta text-faint">Recently worked through</p>
+                    <ol className="mt-4 divide-y divide-glass-border-subtle">
+                      {stats.recentProblems.slice(0, 4).map((problem, index) => (
+                        <li key={problem} className="flex items-baseline gap-4 py-3">
+                          <span className="meta-sm shrink-0 text-accent">{String(index + 1).padStart(2, "0")}</span>
+                          <span className="text-sm text-fg-soft">{problem}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </div>
+            </Reveal>
           </div>
 
           {/* Focus areas */}
-          <div className="md:col-span-5 md:col-start-8">
-            <Reveal>
-              <p className="meta text-faint">Focus areas</p>
-              <dl className="mt-5 border-t border-line">
-                {focusAreas.map((area) => (
-                  <div
-                    key={area.name}
-                    className="group grid grid-cols-[9rem_1fr] gap-x-4 border-b border-line-soft py-3.5"
-                  >
-                    <dt className="text-sm text-fg transition-colors group-hover:text-accent">
-                      {area.name}
-                    </dt>
-                    <dd className="text-sm leading-relaxed text-muted">{area.note}</dd>
-                  </div>
-                ))}
-              </dl>
+          <div className="md:col-span-6">
+            <Reveal delay={0.06}>
+              <div className="glass-card rounded-2xl p-6 sm:p-7 border border-glass-border">
+                <p className="meta text-faint">Focus areas</p>
+                <dl className="mt-4 divide-y divide-glass-border-subtle">
+                  {focusAreas.map((area) => (
+                    <div key={area.name} className="group grid grid-cols-[8.5rem_1fr] gap-x-4 py-3.5">
+                      <dt className="text-sm font-medium text-fg transition-colors group-hover:text-accent">
+                        {area.name}
+                      </dt>
+                      <dd className="text-sm leading-relaxed text-muted">{area.note}</dd>
+                    </div>
+                  ))}
+                </dl>
 
-              <a
-                href={stats.profileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor-label="Open"
-                className="meta link-swipe mt-8 inline-flex items-center gap-1.5 text-fg"
-              >
-                Full profile on LeetCode
-                <ArrowUpRight />
-              </a>
+                <div className="mt-6 border-t border-glass-border-subtle pt-4">
+                  <a
+                    href={stats.profileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor-label="Open"
+                    className="meta link-swipe inline-flex items-center gap-1.5 text-fg hover:text-accent"
+                  >
+                    Full profile on LeetCode
+                    <ArrowUpRight />
+                  </a>
+                </div>
+              </div>
             </Reveal>
           </div>
         </div>

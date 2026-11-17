@@ -28,14 +28,14 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
       description: item.summary,
       url: absoluteUrl(`/projects/${item.slug}`),
       images: [{ url: item.image, width: 1200, height: 630, alt: item.title }],
-      type: "article",
+      type: "article"
     },
     twitter: {
       card: "summary_large_image",
       title: item.title,
       description: item.summary,
-      images: [item.image],
-    },
+      images: [item.image]
+    }
   };
 }
 
@@ -142,9 +142,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
               <div className="md:col-span-8 md:col-start-5">
                 {panel.body ? (
-                  <p className="text-[1.0625rem] leading-relaxed text-fg-soft md:text-[1.1875rem]">
-                    {panel.body}
-                  </p>
+                  <p className="text-[1.0625rem] leading-relaxed text-fg-soft md:text-[1.1875rem]">{panel.body}</p>
                 ) : null}
 
                 {panel.items ? (

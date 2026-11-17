@@ -46,7 +46,7 @@ export function useLeetcodeStats(username = "mish123_harshit") {
 
       try {
         const response = await fetch(`/api/leetcode?username=${encodeURIComponent(username)}`, {
-          cache: "no-store",
+          cache: "no-store"
         });
         if (!response.ok) return;
 
@@ -55,9 +55,7 @@ export function useLeetcodeStats(username = "mish123_harshit") {
 
         setStats((previous) => ({
           ...data,
-          recentProblems: data.recentProblems?.length
-            ? data.recentProblems
-            : previous.recentProblems,
+          recentProblems: data.recentProblems?.length ? data.recentProblems : previous.recentProblems
         }));
         setIsLive(true);
       } catch {

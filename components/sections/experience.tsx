@@ -11,8 +11,7 @@ export function Experience() {
 
         <Reveal className="mt-10 md:mt-14">
           <h1 className="display max-w-[24ch] text-[clamp(2.1rem,6.4vw,4.5rem)] text-fg">
-            Three years of learning in public, one{" "}
-            <span className="display-italic text-accent">commit</span> at a time.
+            Three years of learning in public, one <span className="display-italic text-accent">commit</span> at a time.
           </h1>
         </Reveal>
 
@@ -20,9 +19,7 @@ export function Experience() {
           <Reveal>
             <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
               <h2 className="meta text-fg">Work</h2>
-              <p className="meta-sm text-faint">
-                {String(experienceItems.length).padStart(2, "0")} roles
-              </p>
+              <p className="meta-sm text-faint">{String(experienceItems.length).padStart(2, "0")} roles</p>
             </div>
           </Reveal>
           <Reveal delay={0.05} className="mt-5">
@@ -34,9 +31,7 @@ export function Experience() {
           <Reveal>
             <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
               <h2 className="meta text-fg">Education</h2>
-              <p className="meta-sm text-faint">
-                {String(educationItems.length).padStart(2, "0")} entries
-              </p>
+              <p className="meta-sm text-faint">{String(educationItems.length).padStart(2, "0")} entries</p>
             </div>
           </Reveal>
           <Reveal delay={0.05} className="mt-5">

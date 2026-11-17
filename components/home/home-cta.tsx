@@ -26,26 +26,39 @@ export function HomeCta() {
             <>Let&rsquo;s build</>,
             <>
               something that <span className="display-italic text-accent">works</span>.
-            </>,
+            </>
           ]}
         />
 
-        <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5 sm:mt-16">
-          <Reveal>
-            <Link href="/contact" data-cursor-label="Write" className="btn-primary">
-              Start a conversation
-              <span aria-hidden>→</span>
-            </Link>
-          </Reveal>
-          <Reveal delay={0.05}>
-            <a
-              href={`mailto:${profile.email}`}
-              data-cursor-label="Write"
-              className="meta link-swipe text-fg"
-            >
-              {profile.email}
-            </a>
-          </Reveal>
+        <div className="glass-panel mt-12 rounded-3xl p-8 sm:p-12 md:p-16 border border-glass-border">
+          <p className="meta text-accent">Next Step</p>
+          <h3 className="display mt-4 text-[clamp(1.75rem,5vw,3.5rem)] text-fg">
+            Have an engineering challenge or project in mind?
+          </h3>
+          <p className="mt-4 max-w-2xl text-body-md text-muted">
+            Whether you&apos;re looking for a full-stack engineer, building an ambitious product, or exploring AI
+            workflow integration, my inbox is open.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Reveal>
+              <Link href="/contact" data-cursor-label="Write" className="btn-glass">
+                Start a conversation
+                <span aria-hidden className="transition-transform group-hover:translate-x-1">
+                  →
+                </span>
+              </Link>
+            </Reveal>
+            <Reveal delay={0.05}>
+              <a
+                href={`mailto:${profile.email}`}
+                data-cursor-label="Write"
+                className="meta link-swipe text-fg hover:text-accent"
+              >
+                {profile.email}
+              </a>
+            </Reveal>
+          </div>
         </div>
       </div>
     </section>

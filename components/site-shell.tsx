@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { CommandPalette } from "@/features/command-palette/command-palette";
+import dynamic from "next/dynamic";
 import { SiteNav } from "@/components/navigation/site-nav";
 import { Cursor } from "@/components/ui/cursor";
 import { Footer } from "@/components/footer";
@@ -10,6 +10,11 @@ import { useDeviceCapabilities } from "@/hooks/use-device-capabilities";
 import { ScrollManagerProvider } from "@/components/scroll-manager";
 import { ScrollRestoration } from "@/components/scroll-restoration";
 import { LenisProvider, useLenis } from "@/components/lenis-context";
+
+const CommandPalette = dynamic(
+  () => import("@/features/command-palette/command-palette").then((mod) => mod.CommandPalette),
+  { ssr: false }
+);
 
 /**
  * The chrome that outlives navigation.
@@ -56,7 +61,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 function ShellInner({
   children,
   paletteOpen,
-  onPaletteOpenChange,
+  onPaletteOpenChange
 }: {
   children: React.ReactNode;
   paletteOpen: boolean;

@@ -16,8 +16,7 @@ export function Toolkit() {
 
         <Reveal className="mt-10 sm:mt-14">
           <h1 className="display max-w-[24ch] text-[clamp(2.1rem,6.4vw,4.5rem)] text-fg">
-            Six things I build with, and{" "}
-            <span className="display-italic text-accent">what for</span>.
+            Six things I build with, and <span className="display-italic text-accent">what for</span>.
           </h1>
         </Reveal>
 
@@ -82,13 +81,15 @@ export function Toolkit() {
           {/* Detail readout for the hovered entry. */}
           <div className="hidden md:col-span-5 md:col-start-8 md:block">
             <div className="sticky top-28">
-              <p className="meta text-faint">Used for</p>
-              <div className="mt-5 border-t border-line pt-5">
-                <p className="num text-sm text-accent">
-                  {String(active + 1).padStart(2, "0")} / {String(primaryStack.length).padStart(2, "0")}
-                </p>
-                <p className="display mt-3 text-heading-lg text-fg">{primaryStack[active].name}</p>
-                <p className="mt-3 text-sm leading-relaxed text-muted">{primaryStack[active].note}</p>
+              <div className="glass-card rounded-2xl p-6 sm:p-8 border border-glass-border">
+                <p className="meta text-faint">Architecture &amp; Usage</p>
+                <div className="mt-5 border-t border-glass-border-subtle pt-5">
+                  <p className="num text-sm text-accent">
+                    {String(active + 1).padStart(2, "0")} / {String(primaryStack.length).padStart(2, "0")}
+                  </p>
+                  <p className="display mt-3 text-heading-lg text-fg">{primaryStack[active].name}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted">{primaryStack[active].note}</p>
+                </div>
               </div>
             </div>
           </div>
@@ -96,16 +97,19 @@ export function Toolkit() {
 
         {/* Everything else, grouped by where it sits in a build. */}
         <Reveal className="mt-16 md:mt-24">
-          <p className="meta text-faint">Supporting</p>
-          <dl className="mt-5 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+          <p className="meta text-faint">Supporting Ecosystem</p>
+          <dl className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {supportingTools.map((group) => (
-              <div key={group.title} className="border-t border-line-soft py-5">
-                <dt className="meta-sm text-fg">{group.title}</dt>
-                <dd className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1.5">
+              <div key={group.title} className="glass-card rounded-2xl p-5 sm:p-6 border border-glass-border">
+                <dt className="meta-sm font-semibold text-fg flex items-center justify-between">
+                  <span>{group.title}</span>
+                  <span className="text-accent text-[10px]">•</span>
+                </dt>
+                <dd className="mt-4 flex flex-wrap gap-2">
                   {group.items.map((item) => (
                     <span
                       key={item}
-                      className="text-sm text-muted transition-colors duration-200 hover:text-fg"
+                      className="glass-badge text-xs text-muted transition-colors duration-200 hover:text-fg hover:border-accent"
                     >
                       {item}
                     </span>

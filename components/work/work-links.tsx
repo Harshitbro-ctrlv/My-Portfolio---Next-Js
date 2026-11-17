@@ -7,11 +7,7 @@ import { ArrowUpRight } from "@/components/ui/arrow-up-right";
 export function WorkLinks({ item, className }: { item: WorkItem; className?: string }) {
   return (
     <div className={cn("flex flex-wrap items-center gap-x-6 gap-y-3", className)}>
-      <Link
-        href={`/projects/${item.slug}`}
-        data-cursor-label="Read"
-        className="meta link-swipe text-fg"
-      >
+      <Link href={`/projects/${item.slug}`} data-cursor-label="Read" className="meta link-swipe text-fg">
         Case study →
       </Link>
       {item.live ? (
@@ -31,11 +27,11 @@ export function WorkLinks({ item, className }: { item: WorkItem; className?: str
         target="_blank"
         rel="noopener noreferrer"
         data-cursor-label="Code"
-          className="meta link-swipe inline-flex items-center gap-1 text-muted"
-        >
-          Source
-          <ArrowUpRight />
-        </a>
+        className="meta link-swipe inline-flex items-center gap-1 text-muted"
+      >
+        Source
+        <ArrowUpRight />
+      </a>
     </div>
   );
 }
