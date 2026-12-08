@@ -24,28 +24,21 @@ export function Reveal({ children, className, delay = 0, id }: RevealProps) {
 
   const shouldAnimate = !prefersReducedMotion && !isLowEnd;
 
-  // On low-end devices, use simple CSS-based animation instead of Framer Motion
-  // to avoid IntersectionObserver overhead and layout thrashing
-  if (!shouldAnimate) {
+  if (!shouldAnimate)
     return (
-      <div
-        id={id}
-        className={cn(className, "animate-fade-in-up")}
-        style={{ animationDelay: `${Math.min(delay, 0.2)}s` }}
-      >
+      <div id={id} className={className}>
         {children}
       </div>
     );
-  }
 
   return (
     <motion.div
       id={id}
       className={className}
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 5 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1, margin: "0px 0px -32px" }}
-      transition={{ duration: 0.55, ease: EASE, delay: Math.min(delay, 0.24) }}
+      transition={{ duration: 0.2, ease: EASE, delay: Math.min(delay, 0.06) }}
     >
       {children}
     </motion.div>
@@ -71,13 +64,7 @@ function StaggerItem({ children, className, baseDelay = 0, stepDelay = 0.04, ind
   const shouldAnimate = !prefersReducedMotion && !isLowEnd;
   const totalDelay = baseDelay + index * stepDelay;
 
-  if (!shouldAnimate) {
-    return (
-      <div className={cn(className, "animate-fade-in-up")} style={{ animationDelay: `${Math.min(totalDelay, 0.3)}s` }}>
-        {children}
-      </div>
-    );
-  }
+  if (!shouldAnimate) return <div className={className}>{children}</div>;
 
   return (
     <motion.div
@@ -85,7 +72,7 @@ function StaggerItem({ children, className, baseDelay = 0, stepDelay = 0.04, ind
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.45, ease: EASE, delay: totalDelay }}
+      transition={{ duration: 0.2, ease: EASE, delay: Math.min(totalDelay, 0.1) }}
     >
       {children}
     </motion.div>
@@ -145,7 +132,7 @@ export function LineReveal({
               initial={{ y: "110%" }}
               whileInView={{ y: "0%" }}
               viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.9, ease: EASE, delay: delay + index * 0.08 }}
+              transition={{ duration: 0.28, ease: EASE, delay: delay + index * 0.08 }}
             >
               {line}
             </motion.span>

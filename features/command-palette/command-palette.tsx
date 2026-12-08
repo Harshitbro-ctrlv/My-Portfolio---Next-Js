@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUp,
   ExternalLink,
@@ -37,12 +36,10 @@ interface Command {
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
   const scrollTo = useScrollTo();
   const router = useRouter();
-  const reduced = useReducedMotion();
 
   const isDark = theme === "dark";
 
@@ -138,8 +135,6 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
     if (!open) return;
     setQuery("");
     setSelectedIndex(0);
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 40);
-    return () => window.clearTimeout(timer);
   }, [open]);
 
   // Freeze the page behind the dialog.
@@ -151,6 +146,11 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
      the exception: `window.open` outside the original click would be treated as
      an unsolicited popup, so those fire immediately. */
   const pendingRef = useRef<(() => void) | null>(null);
+
+  const moveSelection = (index: number) => {
+    setSelectedIndex(index);
+    dialogRef.current?.querySelectorAll("li")[index]?.scrollIntoView({ block: "nearest" });
+  };
 
   const run = useCallback(
     (command: Command) => {
@@ -180,10 +180,10 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         onOpenChange(false);
       } else if (event.key === "ArrowDown") {
         event.preventDefault();
-        setSelectedIndex((previous) => (previous < filtered.length - 1 ? previous + 1 : 0));
+        moveSelection(selectedIndex < filtered.length - 1 ? selectedIndex + 1 : 0);
       } else if (event.key === "ArrowUp") {
         event.preventDefault();
-        setSelectedIndex((previous) => (previous > 0 ? previous - 1 : filtered.length - 1));
+        moveSelection(selectedIndex > 0 ? selectedIndex - 1 : Math.max(0, filtered.length - 1));
       } else if (event.key === "Enter" && filtered.length > 0) {
         event.preventDefault();
         const selected = filtered[selectedIndex];
@@ -195,107 +195,98 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, filtered, selectedIndex, onOpenChange, run]);
 
+  if (!open) return null;
+
   return (
-    <AnimatePresence>
-      {open ? (
-        <motion.div
-          className="fixed inset-0 z-modal flex items-start justify-center bg-bg-deep/60 p-4 pt-20 backdrop-blur-md sm:pt-28"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          onClick={() => onOpenChange(false)}
-        >
-          <motion.div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Command palette"
-            className="w-full max-w-lg overflow-hidden rounded-2xl border border-glass-border bg-glass-bg shadow-glass backdrop-blur-2xl backdrop-saturate-180"
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.98 }}
-            animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ duration: reduced ? 0.12 : 0.22, ease: [0.16, 1, 0.3, 1] }}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-center gap-3 border-b border-glass-border-subtle px-4 py-3.5">
-              <Search aria-hidden size={16} className="shrink-0 text-accent" />
-              <input
-                ref={inputRef}
-                type="text"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Jump to a section, open a link…"
-                aria-label="Search commands"
-                className="w-full bg-transparent text-sm text-fg placeholder:text-faint focus:outline-none"
-              />
-              {query ? (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  className="meta-sm shrink-0 rounded-full bg-fg/10 px-2 py-0.5 text-faint transition-colors hover:text-fg"
-                >
-                  Clear
-                </button>
-              ) : null}
-            </div>
+    <div
+      className="fixed inset-0 z-modal flex items-start justify-center bg-bg-deep/60 p-4 pt-20 backdrop-blur-md sm:pt-28"
 
-            <div className="max-h-[22rem] overflow-y-auto p-2">
-              {filtered.length > 0 ? (
-                <ul className="space-y-1">
-                  {filtered.map((command, index) => {
-                    const Icon = command.icon;
-                    const isSelected = index === selectedIndex;
-                    return (
-                      <li key={command.id}>
-                        <button
-                          type="button"
-                          onClick={() => run(command)}
-                          onMouseEnter={() => setSelectedIndex(index)}
-                          className={cn(
-                            "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-150",
-                            isSelected ? "bg-accent-soft text-fg shadow-sm" : "text-fg-soft hover:bg-glass-bg-subtle"
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "grid w-5 h-5 shrink-0 place-items-center rounded-lg transition-colors",
-                              isSelected ? "text-accent bg-accent/15" : "text-faint bg-fg/5"
-                            )}
-                          >
-                            {Icon ? <Icon aria-hidden size={13} /> : <span className="meta-sm">/</span>}
-                          </span>
-                          <span className="min-w-0 flex-1 truncate">
-                            <span className="block truncate text-sm font-medium text-fg">{command.label}</span>
-                            {command.sublabel ? (
-                              <span className="meta-sm block truncate text-faint">{command.sublabel}</span>
-                            ) : null}
-                          </span>
-                          {command.external ? (
-                            <ExternalLink aria-hidden size={12} className="shrink-0 text-faint" />
-                          ) : null}
-                          <span className="meta-sm shrink-0 text-faint">{command.category}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <p className="px-4 py-10 text-center text-sm text-muted">Nothing matches &ldquo;{query}&rdquo;</p>
-              )}
-            </div>
+      onClick={() => onOpenChange(false)}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-glass-border bg-glass-bg shadow-glass backdrop-blur-2xl backdrop-saturate-180"
 
-            <div className="flex items-center justify-between gap-4 border-t border-glass-border-subtle bg-glass-bg-subtle px-4 py-2.5">
-              <p className="meta-sm text-faint">HM — Index</p>
-              <p className="meta-sm flex gap-3 text-faint">
-                <span>↑↓ move</span>
-                <span>↵ open</span>
-                <span>esc close</span>
-              </p>
-            </div>
-          </motion.div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-center gap-3 border-b border-glass-border-subtle px-4 py-3.5">
+          <Search aria-hidden size={16} className="shrink-0 text-accent" />
+          <input
+            type="text"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Jump to a section, open a link…"
+            aria-label="Search commands"
+            className="w-full bg-transparent text-base text-fg placeholder:text-faint focus:outline-none"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="meta-sm shrink-0 rounded-full bg-fg/10 px-2 py-0.5 text-faint transition-colors hover:text-fg"
+            >
+              Clear
+            </button>
+          ) : null}
+        </div>
+
+        <div className="max-h-[min(22rem,55dvh)] overflow-y-auto overscroll-contain p-2">
+          {filtered.length > 0 ? (
+            <ul className="space-y-1">
+              {filtered.map((command, index) => {
+                const Icon = command.icon;
+                const isSelected = index === selectedIndex;
+                return (
+                  <li key={command.id}>
+                    <button
+                      type="button"
+                      onClick={() => run(command)}
+                      onPointerMove={(event) => {
+                        if (event.pointerType === "mouse") setSelectedIndex(index);
+                      }}
+                      className={cn(
+                        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left",
+                        isSelected ? "bg-accent-soft text-fg shadow-sm" : "text-fg-soft hover:bg-glass-bg-subtle"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "grid w-5 h-5 shrink-0 place-items-center rounded-lg transition-colors",
+                          isSelected ? "text-accent bg-accent/15" : "text-faint bg-fg/5"
+                        )}
+                      >
+                        {Icon ? <Icon aria-hidden size={13} /> : <span className="meta-sm">/</span>}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">
+                        <span className="block truncate text-sm font-medium text-fg">{command.label}</span>
+                        {command.sublabel ? (
+                          <span className="meta-sm block truncate text-faint">{command.sublabel}</span>
+                        ) : null}
+                      </span>
+                      {command.external ? <ExternalLink aria-hidden size={12} className="shrink-0 text-faint" /> : null}
+                      <span className="meta-sm shrink-0 text-faint">{command.category}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="px-4 py-10 text-center text-sm text-muted">Nothing matches &ldquo;{query}&rdquo;</p>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between gap-4 border-t border-glass-border-subtle bg-glass-bg-subtle px-4 py-2.5">
+          <p className="meta-sm text-faint">HM — Index</p>
+          <p className="meta-sm flex gap-3 text-faint">
+            <span>↑↓ move</span>
+            <span>↵ open</span>
+            <span>esc close</span>
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }

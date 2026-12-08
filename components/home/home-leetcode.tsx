@@ -23,7 +23,7 @@ export function HomeLeetcode() {
   return (
     <section className="section relative">
       <div className="shell">
-        <PreviewHeader index="05" label="LeetCode" href="/leetcode" cta="Full breakdown" />
+        <PreviewHeader label="LeetCode" href="/leetcode" cta="Full breakdown" />
 
         <div className="mt-8 grid gap-x-10 gap-y-10 md:grid-cols-12">
           <Reveal className="md:col-span-6">

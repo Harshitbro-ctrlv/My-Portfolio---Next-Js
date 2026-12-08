@@ -11,7 +11,7 @@ export function HomeSkills() {
   return (
     <section className="section relative">
       <div className="shell">
-        <PreviewHeader index="03" label="Skills" href="/skills" cta="Full toolkit" />
+        <PreviewHeader label="Skills" href="/skills" cta="Full toolkit" />
 
         <Reveal className="mt-8">
           <h2 className="display max-w-[24ch] text-[clamp(2.1rem,6.4vw,4.5rem)] text-fg">

@@ -14,8 +14,6 @@ import { useLenis } from "@/components/lenis-context";
 import { ThemeToggle } from "@/components/navigation/theme-toggle";
 import { ArrowUpRight } from "@/components/ui/arrow-up-right";
 
-const NAV_HEIGHT = 64;
-
 /**
  * The site header. One instance, mounted by the layout, shared by every route.
  *
@@ -27,11 +25,8 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
   const isHome = pathname === HOME_ROUTE;
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [overHero, setOverHero] = useState(true);
-  const [scrolled, setScrolled] = useState(false);
 
   const progressRef = useRef<HTMLDivElement>(null);
-  const heroHeightRef = useRef(0);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const { subscribe } = useScroll();
@@ -43,20 +38,6 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
     setMenuOpen(false);
   }, [pathname]);
 
-  // The nav sits on top of the hero artwork for the whole frame sequence, so
-  // its palette has to flip once the hero has scrolled past. Only the home
-  // route has a hero — elsewhere the measurement is zero and the header keeps
-  // its normal ink.
-  useEffect(() => {
-    const measure = () => {
-      heroHeightRef.current = document.getElementById("hero")?.offsetHeight ?? 0;
-    };
-
-    measure();
-    window.addEventListener("resize", measure, { passive: true });
-    return () => window.removeEventListener("resize", measure);
-  }, [pathname]);
-
   useEffect(() => {
     return subscribe((state) => {
       // Progress line is written straight to the node: this callback runs on
@@ -64,12 +45,6 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${state.scrollProgress})`;
       }
-
-      const nextOverHero = state.scrollY < Math.max(0, heroHeightRef.current - NAV_HEIGHT);
-      setOverHero((previous) => (previous === nextOverHero ? previous : nextOverHero));
-
-      const nextScrolled = state.scrollY > 8;
-      setScrolled((previous) => (previous === nextScrolled ? previous : nextScrolled));
     });
   }, [subscribe]);
 
@@ -108,27 +83,14 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
     return () => query.removeEventListener("change", close);
   }, [menuOpen]);
 
-  const onMedia = isHome && overHero && !menuOpen;
-  // Off the home route there is no artwork under the header, so it carries its
-  // surface from the start rather than waiting for a scroll.
-  const solid = !onMedia && (scrolled || !isHome);
-
   return (
     <>
-      <header
-        className={cn(
-          "fixed inset-x-0 top-0 z-nav transition-all duration-500",
-          onMedia ? "text-[#f5f3ee]" : "text-fg",
-          solid
-            ? "border-b border-glass-border bg-glass-bg shadow-glass backdrop-blur-xl backdrop-saturate-150"
-            : "border-b border-transparent bg-transparent"
-        )}
-      >
+      <header className="fixed inset-x-0 top-0 z-nav border-b border-line bg-bg text-fg">
         <div className="shell flex h-16 items-center justify-between gap-6">
           {/* Monogram — home is a route like any other. */}
           <Link
             href={HOME_ROUTE}
-            className="meta flex items-baseline gap-1 tracking-[0.22em] transition-opacity hover:opacity-70"
+            className="inline-flex min-h-11 items-center text-2xl font-semibold tracking-tighter"
             aria-label={`${profile.name} — home`}
             aria-current={isHome ? "page" : undefined}
           >
@@ -138,39 +100,20 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
             </span>
           </Link>
 
-          {/* Index */}
-          <nav aria-label="Primary" className="hidden items-center gap-5 xl:flex">
-            <Link
-              href={HOME_ROUTE}
-              aria-current={isHome ? "page" : undefined}
-              className="meta group flex items-baseline gap-1.5 whitespace-nowrap"
-            >
-              <span className={cn("transition-colors", isHome ? "text-accent" : "opacity-40")}>00</span>
-              <span className={cn("transition-opacity", isHome ? "opacity-100" : "opacity-60 group-hover:opacity-100")}>
-                Home
-              </span>
-            </Link>
-
-            {navRoutes.map((route) => {
-              const isActive = isRouteActive(pathname, route.href);
+          <nav aria-label="Primary" className="hidden items-center gap-1 xl:flex">
+            {[{ label: "Home", href: HOME_ROUTE }, ...navRoutes].map((route) => {
+              const selected = isRouteActive(pathname, route.href);
               return (
                 <Link
                   key={route.href}
                   href={route.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className="meta group flex items-baseline gap-1.5 whitespace-nowrap"
+                  aria-current={selected ? "page" : undefined}
+                  className={cn(
+                    "rounded-full px-3 py-2 text-sm transition-colors",
+                    selected ? "bg-accent-soft font-medium text-accent" : "text-muted hover:text-fg"
+                  )}
                 >
-                  <span className={cn("transition-colors", isActive ? "text-accent" : "opacity-40")}>
-                    {route.index}
-                  </span>
-                  <span
-                    className={cn(
-                      "transition-opacity",
-                      isActive ? "opacity-100" : "opacity-60 group-hover:opacity-100"
-                    )}
-                  >
-                    {route.label}
-                  </span>
+                  {route.label}
                 </Link>
               );
             })}
@@ -180,7 +123,7 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
             <button
               type="button"
               onClick={onOpenPalette}
-              className="meta-sm hidden items-center gap-1.5 rounded-full border border-glass-border-subtle bg-glass-bg-subtle px-2.5 py-1 text-fg/70 shadow-sm backdrop-blur-md transition-all hover:border-accent hover:text-accent md:inline-flex"
+              className="meta-sm hidden min-h-11 items-center gap-1.5 rounded-full border border-glass-border-subtle bg-glass-bg-subtle px-2.5 py-1 text-fg/70 shadow-sm backdrop-blur-md transition-colors hover:border-accent hover:text-accent md:inline-flex"
               aria-label="Open command palette"
             >
               <span aria-hidden className="text-xs">
@@ -194,7 +137,7 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
             <button
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
-              className="meta -mr-1 rounded-full border border-glass-border-subtle bg-glass-bg-subtle px-3 py-1.5 text-xs text-fg/80 backdrop-blur-md transition-colors hover:text-fg xl:hidden"
+              className="meta min-h-11 -mr-1 rounded-full border border-glass-border-subtle bg-glass-bg-subtle px-3 py-1.5 text-xs text-fg/80 backdrop-blur-md transition-colors hover:text-fg xl:hidden"
               aria-expanded={menuOpen}
               aria-controls="site-index"
             >
@@ -221,11 +164,11 @@ export function SiteNav({ onOpenPalette }: { onOpenPalette: () => void }) {
             role="dialog"
             aria-modal="true"
             aria-label="Site index"
-            className="fixed inset-0 z-modal flex flex-col overflow-y-auto bg-bg/95 backdrop-blur-2xl xl:hidden"
-            initial={reduced ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
-            animate={reduced ? { opacity: 1 } : { clipPath: "inset(0 0 0% 0)" }}
-            exit={reduced ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: reduced ? 0.15 : 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 z-modal flex flex-col overflow-y-auto overscroll-contain bg-bg xl:hidden"
+            initial={{ opacity: 0, y: reduced ? 0 : -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reduced ? 0 : -4 }}
+            transition={{ duration: reduced ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
           >
             <div className="shell flex h-16 shrink-0 items-center justify-between">
               <span className="meta">

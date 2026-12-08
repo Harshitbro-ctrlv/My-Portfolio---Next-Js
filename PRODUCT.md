@@ -25,8 +25,8 @@ Single-page home with preview sections linking to dedicated routes: About, Proje
 ## Capabilities and Constraints
 
 - 270-frame JPEG sequence rendered on a single `<canvas>`, scrubbed by scroll offset with no `<video>` element
-- Concurrency-limited image queue with prefetch radius; requestAnimationFrame smoothing loop
-- Device-pixel-ratio capping and lighter decode path on mobile; `prefers-reduced-motion` collapses to a static frame
+- Scroll-driven canvas draws use requestAnimationFrame, with four concurrent image loads and a bounded nearby-frame cache
+- Device-pixel-ratio capping; `prefers-reduced-motion` collapses to a static frame
 - Custom cursor on desktop (motion-enabled only)
 - Light and dark themes with system preference detection; inline script prevents flash
 - Lenis smooth scroll, Framer Motion reveal animations

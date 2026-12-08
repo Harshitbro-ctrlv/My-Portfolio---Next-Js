@@ -11,7 +11,7 @@ export function HomeIntro() {
   return (
     <section className="section relative">
       <div className="shell">
-        <PreviewHeader index="01" label="About" href="/about" cta="Read more" />
+        <PreviewHeader label="About" href="/about" cta="Read more" />
 
         <LineReveal
           as="h2"

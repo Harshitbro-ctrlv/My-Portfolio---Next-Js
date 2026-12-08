@@ -16,17 +16,6 @@ const CommandPalette = dynamic(
   { ssr: false }
 );
 
-/**
- * The chrome that outlives navigation.
- *
- * This renders in `app/layout.tsx`, above `template.tsx`, so the nav, cursor,
- * grain, command palette and — importantly — the single Lenis instance survive
- * a route change. Only the page body inside `<main>` is swapped and crossfaded.
- *
- * The Preloader is *not* here. It waits on hero frame-decode events and would
- * sit through its own 5s timeout on every page that has no hero, so it stays
- * mounted by the home route alone.
- */
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const { isLowEnd } = useDeviceCapabilities();

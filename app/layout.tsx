@@ -117,8 +117,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} ${displaySerif.variable} font-sans antialiased`}>
         <ThemeProvider>
-          {/* The shell holds the persistent chrome; `app/template.tsx` inside
-              it crossfades the page body on each navigation. */}
           <SiteShell>{children}</SiteShell>
         </ThemeProvider>
         <Analytics />

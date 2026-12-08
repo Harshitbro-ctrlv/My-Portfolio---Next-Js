@@ -20,12 +20,12 @@
     --fg: #14130f;
     --fg-soft: #3a3833;
     --muted: #5e5b54;
-    --faint: #8d8a82;
+    --faint: #68655e;
     --accent: #b23a17;
     --accent-soft: rgba(178, 58, 23, 0.12);
     --line: rgba(20, 19, 15, 0.14);
     --line-soft: rgba(20, 19, 15, 0.07);
-    --grain-opacity: 0.035;
+    --grain-opacity: 0.016;
     --shadow-ambient: 0 24px 60px -32px rgba(20, 19, 15, 0.28);
 
     /* Apple Liquid Glass tokens — Light mode */
@@ -56,12 +56,12 @@
     --fg: #edebe6;
     --fg-soft: #c9c6bf;
     --muted: #8e8b85;
-    --faint: #67645e;
+    --faint: #a39f97;
     --accent: #ff6a3d;
     --accent-soft: rgba(255, 106, 61, 0.14);
     --line: rgba(237, 235, 230, 0.13);
     --line-soft: rgba(237, 235, 230, 0.06);
-    --grain-opacity: 0.05;
+    --grain-opacity: 0.025;
     --shadow-ambient: 0 32px 80px -40px rgba(0, 0, 0, 0.8);
 
     /* Apple Liquid Glass tokens — Dark mode */
@@ -94,6 +94,14 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
+  }
+  button {
+    user-select: none;
   }
 
   * {
@@ -207,19 +215,7 @@
 
 .section {
   position: relative;
-  padding-block: 6rem;
-}
-
-@media (min-width: 768px) {
-  .section {
-    padding-block: 8.5rem;
-  }
-}
-
-@media (min-width: 1280px) {
-  .section {
-    padding-block: 10.5rem;
-  }
+  padding-block: clamp(3.5rem, 7vw, 6rem);
 }
 
 .rule {
@@ -347,153 +343,102 @@
   text-wrap: pretty;
 }
 
-/* ==========================================================================
-   HERO — 270 frame scroll sequence
-   The wrapper/sticky/canvas geometry below is load-bearing for the frame
-   engine (it measures section.offsetHeight against the sticky viewport).
-   Do not change these three rules.
-   ========================================================================== */
-
+/* The frame counter tracks the pinned studio illustration as the page scrolls. */
 .hero-scroll-wrapper {
   position: relative;
-  width: 100%;
-  height: 500vh;
-  height: 500svh;
-  z-index: 2;
+  background: var(--bg);
 }
 
-.hero-sticky-container {
-  position: sticky;
-  top: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100svh;
+.hero-stage {
+  padding-block: clamp(6rem, 12svh, 9rem) clamp(2rem, 6svh, 4rem);
+}
+
+.hero-layout {
+  display: grid;
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem);
+}
+
+.hero-title {
+  margin-block: 1rem 1.25rem;
+  font-size: clamp(3.6rem, 12vw, 6rem);
+  letter-spacing: -0.055em;
+}
+
+.hero-art {
+  position: relative;
   overflow: hidden;
-  background: #0a0a0b;
-  z-index: 0;
+  aspect-ratio: 16 / 10;
+  border-radius: 1rem;
+  background: #30304a url("/hero_Images/ezgif-frame-001.jpg") center / cover;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 12%),
+    0 14px 36px -20px rgb(0 0 0 / 40%);
 }
 
-.hero-canvas {
+.hero-art canvas,
+.project-preview img {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  will-change: transform;
 }
 
-/* With reduced motion the sequence never plays, so there is nothing to scrub
-   through — collapse the scroll runway to a single viewport. */
-.hero-scroll-wrapper[data-static="true"] {
-  height: 100vh;
-  height: 100svh;
-}
-
-/* --- Hero composition (safe to restyle: purely presentational) --- */
-
-.hero-scrim {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(6, 6, 10, 0.72) 0%,
-    rgba(6, 6, 10, 0.18) 32%,
-    rgba(6, 6, 10, 0.24) 58%,
-    rgba(6, 6, 10, 0.86) 100%
-  );
-}
-
-.hero-scrim-edge {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(to right, rgba(6, 6, 10, 0.72) 0%, rgba(6, 6, 10, 0.1) 42%, transparent 70%);
-  opacity: calc(1 - (var(--hero-progress, 0) * 0.35));
-}
-
-/* The headline block clears out early so the animation can breathe. */
-.hero-lede {
-  opacity: clamp(0, calc(1 - (var(--hero-progress, 0) / 0.13)), 1);
-  transform: translate3d(0, calc(-28px * min(var(--hero-progress, 0) / 0.13, 1)), 0);
-  will-change: opacity, transform;
-}
-
-/* Short viewports: the lede is bottom-aligned, so when the content is taller
-   than the viewport it overflows upward under the fixed header. Scale the
-   display type down by viewport height before it can collide with the nav. */
-@media (max-height: 840px) {
-  .hero-lede .display {
-    font-size: clamp(2.75rem, 13vh, 7.5rem);
+@media (min-width: 768px) {
+  .hero-layout {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+  .hero-title {
+    font-size: clamp(5rem, 8.75vw, 8rem);
+  }
+  .hero-title em {
+    display: block;
   }
 }
 
-@media (max-height: 700px) {
-  .hero-lede .display {
-    font-size: clamp(2.25rem, 10vh, 5rem);
+@media (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .hero-scroll-wrapper {
+    min-height: 170svh;
   }
-
-  .hero-lede .display-italic {
-    font-size: clamp(1.1rem, 2.8vh, 1.9rem);
+  .hero-stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
   }
 }
 
-/* Corner telemetry persists much longer — it is the instrument panel. */
-.hero-telemetry {
-  opacity: clamp(0, calc(1 - (max(var(--hero-progress, 0) - 0.86, 0) / 0.1)), 1);
+@media (prefers-reduced-motion: reduce) {
+  .hero-art canvas,
+  .hero-instruction {
+    display: none;
+  }
 }
 
-.hero-cue {
-  opacity: clamp(0, calc(1 - (var(--hero-progress, 0) / 0.06)), 1);
-}
-
-.hero-frame-track {
+.project-preview {
   position: relative;
-  height: 1px;
-  width: 100%;
-  background: rgba(237, 235, 230, 0.18);
+  aspect-ratio: 16 / 10;
   overflow: hidden;
+  border-radius: 0.875rem;
+  background: var(--surface-2);
+  box-shadow:
+    0 0 0 1px var(--line-soft),
+    0 6px 18px -12px rgb(0 0 0 / 30%);
 }
 
-.hero-frame-track::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform-origin: left center;
-  transform: scaleX(var(--hero-progress, 0));
-  background: var(--accent);
+.project-preview img {
+  object-fit: cover;
+  object-position: top;
+}
+.project-link h3 {
+  transition: color 150ms ease;
 }
 
-@keyframes hm-cue {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.55;
+@media (hover: hover) and (pointer: fine) {
+  .project-link:hover h3 {
+    color: var(--accent);
   }
-  50% {
-    transform: translateY(5px);
-    opacity: 1;
-  }
-}
-
-.hero-cue-arrow {
-  animation: hm-cue 2.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-
-@keyframes hm-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.25;
-  }
-}
-
-.status-dot {
-  animation: hm-pulse 2.4s ease-in-out infinite;
 }
 
 /* ==========================================================================
@@ -586,6 +531,18 @@ html.has-custom-cursor.cursor-native * {
   .btn {
     @apply inline-flex items-center justify-center gap-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
     --tw-ring-offset-color: var(--bg);
+    min-height: 44px;
+    transition:
+      transform 130ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-glass):active {
+      transform: scale(0.97);
+    }
   }
 
   .btn-primary {
@@ -594,9 +551,11 @@ html.has-custom-cursor.cursor-native * {
     color: var(--bg);
   }
 
-  .btn-primary:hover {
-    background: var(--accent);
-    color: var(--bg);
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
   }
 
   .btn-secondary {
@@ -606,8 +565,10 @@ html.has-custom-cursor.cursor-native * {
     background: transparent;
   }
 
-  .btn-secondary:hover {
-    border-color: var(--fg);
+  @media (hover: hover) and (pointer: fine) {
+    .btn-secondary:hover {
+      border-color: var(--fg);
+    }
   }
 
   .btn-ghost {
@@ -615,8 +576,10 @@ html.has-custom-cursor.cursor-native * {
     color: var(--muted);
   }
 
-  .btn-ghost:hover {
-    color: var(--fg);
+  @media (hover: hover) and (pointer: fine) {
+    .btn-ghost:hover {
+      color: var(--fg);
+    }
   }
 
   /* Liquid Glass button */
@@ -630,30 +593,16 @@ html.has-custom-cursor.cursor-native * {
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     color: var(--fg);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .btn-glass:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--bg);
-    transform: translateY(-1px);
-    box-shadow: 0 8px 24px -4px var(--accent-soft);
-  }
-
-  /* An outlined pill sized for the hero, legible over the artwork. */
-  .btn-on-media {
-    @apply btn rounded-full px-6 py-3;
-    color: #f5f3ee;
-    border: 1px solid rgba(245, 243, 238, 0.34);
-    background: rgba(10, 10, 11, 0.24);
-    backdrop-filter: blur(2px);
-  }
-
-  .btn-on-media:hover {
-    background: #f5f3ee;
-    border-color: #f5f3ee;
-    color: #0a0a0b;
+  @media (hover: hover) and (pointer: fine) {
+    .btn-glass:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px -4px var(--accent-soft);
+    }
   }
 
   /* Underline that draws in from the left on hover / focus. */
@@ -691,13 +640,15 @@ html.has-custom-cursor.cursor-native * {
     border: 1px solid var(--line-soft);
   }
 
-  .chip:hover {
-    color: var(--fg);
-    border-color: var(--line);
+  @media (hover: hover) and (pointer: fine) {
+    .chip:hover {
+      color: var(--fg);
+      border-color: var(--line);
+    }
   }
 
   .field {
-    @apply w-full bg-transparent py-2.5 text-sm transition-colors duration-200;
+    @apply w-full bg-transparent py-2.5 text-base transition-colors duration-200;
     color: var(--fg);
     border: 0;
     border-bottom: 1px solid var(--line);
@@ -746,21 +697,25 @@ html.has-custom-cursor.cursor-native * {
       box-shadow 0.35s ease;
   }
 
-  .glass-card:hover {
-    border-color: var(--accent);
-    box-shadow:
-      var(--glass-specular),
-      0 20px 48px -10px rgba(0, 0, 0, 0.12);
+  @media (hover: hover) and (pointer: fine) {
+    .glass-card:hover {
+      border-color: var(--accent);
+      box-shadow:
+        var(--glass-specular),
+        0 20px 48px -10px rgba(0, 0, 0, 0.12);
+    }
   }
 
-  .dark .glass-card:hover {
-    box-shadow:
-      var(--glass-specular),
-      0 24px 56px -12px rgba(0, 0, 0, 0.7);
+  @media (hover: hover) and (pointer: fine) {
+    .dark .glass-card:hover {
+      box-shadow:
+        var(--glass-specular),
+        0 24px 56px -12px rgba(0, 0, 0, 0.7);
+    }
   }
 
   .glass-input {
-    @apply w-full rounded-xl px-4 py-3 text-sm transition-all duration-200;
+    @apply w-full rounded-xl px-4 py-3 text-base transition-colors duration-200;
     background: var(--glass-bg-subtle);
     border: 1px solid var(--glass-border-subtle);
     color: var(--fg);

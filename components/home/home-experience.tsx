@@ -11,7 +11,7 @@ export function HomeExperience() {
   return (
     <section className="section relative">
       <div className="shell">
-        <PreviewHeader index="04" label="Experience" href="/experience" cta="Full timeline" />
+        <PreviewHeader label="Experience" href="/experience" cta="Full timeline" />
 
         <div className="mt-8 grid gap-x-10 gap-y-10 md:grid-cols-12">
           <Reveal className="md:col-span-5">
